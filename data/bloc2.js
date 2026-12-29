@@ -261,4 +261,5 @@ window.SUJETS = window.SUJETS || [];
       { t: `Stratégie de protection des actifs numériques`, qs: [
         b('p5q1', 45, 'b2c7', `Note structurée sur la protection des actifs numériques (six familles d'actifs).`, [...ACTIFS, `Logiciels | Régularisation des cessions, dépôt du code auprès de l'APP ou par e-Soleau, audit open source, séquestre du code.`, `Données clients | Registre, information, contrats de sous-traitance, transferts hors UE, chiffrement, procédure de violation (72 h). La base peut aussi être protégée par le droit du producteur (art. L. 341-1 CPI) si l'investissement est substantiel.`])] }]
   });
+  window.M2 = { parts, CLAUSE_CRIT, UE1, UE2, UE3, UE4, ACT };
 }

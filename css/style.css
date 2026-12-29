@@ -91,3 +91,22 @@ summary{cursor:pointer;padding:14px 0;min-height:44px;font:650 1.1rem var(--h)}d
 .q textarea{margin-top:10px}
 @media(max-width:640px){.barre .sp{display:none}.barre .go{margin-left:auto}.barre{gap:8px 6px}.parts{gap:4px}.sommaire{display:none}}
 @media(max-width:920px){.docs:not(.ouvert){display:none}}
+/* niveaux, syllogismes, QCM */
+.pill{display:inline-block;font:650 .9rem/1 var(--b);padding:6px 10px;border-radius:6px;margin:0 0 8px;background:var(--soft);color:var(--fg)}
+.pill.n2{background:var(--hi);color:var(--on-hi)}.pill.n3{background:#e8526b;color:#1b0508}
+.syl{margin:14px 0;max-width:76ch}.syl p{margin:0;padding:10px 14px;background:var(--soft);border-bottom:2px solid var(--bg)}.syl b{display:block}
+.syl p.lien{background:var(--hi);color:var(--on-hi);margin-bottom:0}.syl p.lien+p{margin-left:28px}.syl p.lien+p~p{margin-left:28px}.syl mark{background:var(--hi);color:var(--on-hi);padding:0 4px}
+.qcm{max-width:800px}.qcm h2{margin:1.4rem 0 .4rem;font-size:1.35rem}
+.prog{height:8px;background:var(--soft);border-radius:4px;overflow:hidden;margin-bottom:22px}.prog i{display:block;height:100%;background:var(--act)}
+.faits{background:var(--soft);border-radius:12px;padding:16px 20px;margin-top:14px}.faits p{margin:0}
+.fil{display:flex;flex-wrap:wrap;gap:6px 18px;list-style:none;padding:0;margin:16px 0 0;color:var(--mut);font-size:.95rem}.fil [aria-current]{color:var(--fg);font-weight:700;text-decoration:underline 3px var(--hi);text-underline-offset:5px}
+.opts{display:grid;gap:10px;margin:14px 0 18px}
+.opts button{display:grid;grid-template-columns:30px 1fr;gap:12px;text-align:left;justify-content:stretch;font-weight:500;color:var(--fg);border-color:light-dark(#7c849b,#626b85);padding:12px 14px}
+.opts button>b{width:28px;height:28px;border:1.5px solid currentColor;border-radius:6px;display:grid;place-items:center}
+.opts [aria-pressed=true]{background:var(--soft);border-color:var(--act);box-shadow:inset 0 0 0 1px var(--act)}
+.opts button:disabled{cursor:default;opacity:1}.opts .vrai{background:light-dark(#dff3e2,#173c25);border-color:light-dark(#1b7a38,#74cf8e)}.opts .faux{background:light-dark(#fde3e6,#47202a);border-color:var(--red)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.exp{background:var(--soft);border-radius:12px;padding:16px 20px;margin-bottom:16px}
+.gros{font:700 3rem/1 var(--h);margin:0 0 6px}#note .niv{white-space:nowrap}
+.tabs+.tabs{margin-top:-4px}
+.faits .pill.n1{background:var(--bg)}

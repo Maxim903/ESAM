@@ -194,4 +194,5 @@ window.SUJETS = window.SUJETS || [];
         b('p3q4', 15, 'b3c3', `<b>Question 4.</b> Stratégie de gestion du différend.`, [...STRAT, `Adaptation au cas | Équipe dédiée au rétablissement du service de l'établissement : la continuité des soins prime et réduit le préjudice.`])] },
       { t: T[3], qs: [b('p4q1', 35, 'b3c4', `Procédure de gestion des incidents.`, INCIDENT)] }]
   });
+  window.M3 = { mk, BUT, HIER };
 }

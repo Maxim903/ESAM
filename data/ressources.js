@@ -1,8 +1,12 @@
 /* Référentiel, méthode, clauses, fiches et cartes. */
 window.COMP = {
+  b1c1: `Organiser la veille juridique`, b1c2: `Gérer la documentation numérique`, b1c3: `Conseiller la direction par syllogisme`, b1c4: `Prescrire des solutions aux services`,
+  b1c5: `Informer sur les risques`, b1c6: `Créer des fiches en legal design`, b1c7: `Concevoir des formations`,
   b2c1: `Rédiger les clauses et documents légaux`, b2c2: `Auditer les contrats, y compris digitaux`, b2c3: `Accomplir les formalités statutaires`,
   b2c4: `Gérer les conséquences et le suivi d'un contrat`, b2c5: `Définir des indicateurs de suivi`, b2c6: `Protéger la propriété intellectuelle`, b2c7: `Protéger les actifs numériques`,
-  b3c1: `Cartographier et hiérarchiser les risques`, b3c2: `Bâtir le programme et la culture de conformité`, b3c3: `Piloter la stratégie contentieuse`, b3c4: `Détecter et traiter incidents et litiges`
+  b3c1: `Cartographier et hiérarchiser les risques`, b3c2: `Bâtir le programme et la culture de conformité`, b3c3: `Piloter la stratégie contentieuse`, b3c4: `Détecter et traiter incidents et litiges`,
+  b4c1: `Établir la feuille de route`, b4c2: `Suivre le projet et résoudre les blocages`, b4c3: `Communiquer avec les parties prenantes`, b4c4: `Recruter, fixer des objectifs, répartir`,
+  b4c5: `Animer l'équipe et garantir la déontologie`, b4c6: `Mettre en place le contrôle interne`, b4c7: `Apprécier le climat social et appliquer le droit du travail`
 };
 window.BLOCS = [
   { n: 1, t: `Conseiller et accompagner les partenaires de l'organisation`, e: `Étude de cas sur l'accompagnement de la direction et des services`, d: `5 et 6 juillet 2027, à confirmer` },
@@ -12,14 +16,22 @@ window.BLOCS = [
 ];
 
 window.METHODE = [
+  [`L'ordre de réflexion juridique`, `<p>Quel que soit le sujet, posez les mêmes questions dans le même ordre.</p><ol><li><b>Faits</b> : qui, quoi, quand, combien ? Écartez ce qui ne servira à aucune règle.</li><li><b>Qualification</b> : quel nom juridique pour les personnes, l'acte, l'événement ?</li><li><b>Problème</b> : une question générale, sans nom propre, qui contient la difficulté.</li><li><b>Règle</b> : la règle spéciale avant la règle générale, puis ses exceptions.</li><li><b>Application</b> : une condition de la règle, un fait en face.</li><li><b>Conclusion</b> : la réponse à la question posée.</li><li><b>Stratégie</b> : que faire, dans quel délai, à quel coût, avec quelle solution de repli ?</li></ol>`],
+  [`Le syllogisme simple`, `<p>Une règle, des faits, une réponse.</p><div class="syl"><p><b>Majeure</b>La cession de droits d'auteur doit être écrite et détaillée (art. L. 131-3 CPI).</p><p><b>Mineure</b>Or la facture de la graphiste mentionne seulement « création logo ».</p><p><b>Conclusion</b>Donc la société n'a pas acquis les droits sur le logo.</p></div><p>Trois contrôles : la majeure ne contient aucun fait du cas ; la mineure ne contient aucune règle nouvelle ; la conclusion n'ajoute rien qui ne vienne des deux premières.</p>`],
+  [`Le syllogisme imbriqué`, `<p>Quand une réponse est nécessaire pour appliquer la règle suivante, la conclusion du premier raisonnement devient un élément de la mineure du second.</p><div class="syl"><p><b>Majeure 1</b>Le lien de subordination caractérise le contrat de travail.</p><p><b>Mineure 1</b>Or le prestataire reçoit des ordres, est contrôlé et a été sanctionné.</p><p class="lien"><b>Conclusion 1</b>Donc il est salarié.</p><p><b>Majeure 2</b>La rupture du contrat de travail exige une procédure et une cause réelle et sérieuse.</p><p><b>Mineure 2</b>Or ce prestataire, <mark>qui est salarié</mark>, a été écarté par un simple courriel.</p><p><b>Conclusion 2</b>Donc la rupture s'analyse en licenciement sans cause réelle et sérieuse.</p></div><p><b>Pour trouver l'ordre</b>, partez de la question finale et remontez : « Pour répondre, que dois-je savoir d'abord ? » <b>Pour vérifier la solidité</b>, supprimez un maillon : si la suite tombe, il fallait le démontrer. Ajoutez alors un raisonnement subsidiaire : « À supposer même que… »</p>`],
   [`Lire en 15 minutes, dans le bon ordre`, `<ol><li>Les questions d'abord : elles disent quoi chercher.</li><li>Les documents ensuite, en notant en marge le numéro de la partie concernée.</li><li>Relevez les <b>chiffres et formes sociales</b> : SAS ou SARL, nombre de salariés, chiffre d'affaires, pourcentage racheté, dates. Chacun déclenche une règle.</li></ol>`],
-  [`Répondre en quatre temps`, `<p>Le référentiel attend une qualification juridique et un raisonnement par syllogisme.</p><ol><li><b>Fait</b> : « Le document 3 prévoit un plafond de 100 €. »</li><li><b>Règle</b> : « Est réputée non écrite la clause qui prive de sa substance l'obligation essentielle (art. 1170 C. civ.). »</li><li><b>Application</b> : « Un montant sans rapport avec le prix du service vide l'engagement de sa portée. »</li><li><b>Conseil</b> : « Renégocier un plafond égal à douze mois d'abonnement, avec exceptions. »</li></ol><p>Une réponse sans conseil reste une réponse d'étudiant ; le sujet s'adresse à un juriste d'entreprise.</p>`],
+  [`Répondre à une question d'examen en quatre temps`, `<ol><li><b>Fait</b> : « Le document 3 prévoit un plafond de 100 €. »</li><li><b>Règle</b> : « Est réputée non écrite la clause qui prive de sa substance l'obligation essentielle (art. 1170 C. civ.). »</li><li><b>Application</b> : « Un montant sans rapport avec le prix du service vide l'engagement de sa portée. »</li><li><b>Conseil</b> : « Renégocier un plafond égal à douze mois d'abonnement, avec exceptions. »</li></ol><p>Une réponse sans conseil reste une réponse d'étudiant ; le sujet s'adresse à un juriste d'entreprise.</p>`],
   [`Gérer les quatre heures`, `<p>Les temps affichés sur chaque question sont une répartition conseillée, car les sujets ne donnent pas de barème. Lecture et relecture comprises, ils totalisent 4 heures.</p><p>Quand le temps d'une partie est écoulé, passez à la suivante : une compétence non traitée ne peut pas être validée, alors que tout bloc exige que <b>toutes</b> les compétences atteignent C.</p>`],
   [`Présenter une note`, `<p>En-tête (de, à, date, objet), une phrase de conclusion dès le début, puis trois sous-titres : mesures juridiques, organisationnelles, techniques. Finissez par un tableau « action, responsable, délai ».</p>`],
   [`Six erreurs qui coûtent cher`, `<ul><li>Réciter le cours sans citer un document.</li><li>Appliquer la règle de la SARL à une SAS.</li><li>Oublier l'associé unique après un rachat à 100 %.</li><li>Écrire que le logiciel d'un indépendant appartient au client parce qu'il l'a payé.</li><li>Dire qu'une clause limitative est toujours nulle : elle est valable par principe.</li><li>Invoquer Sapin II (article 17) sans vérifier les deux seuils.</li></ul>`]
 ];
 
 window.NOUVEAU = [
+  [`Juristes d'entreprise`, `Loi n° 2026-122 du 23 février 2026 : certaines consultations deviennent <b>confidentielles</b>, sous conditions. Décrets de novembre 2026 ; vérifiez la date d'effet, au plus tard le 1er février 2027.`],
+  [`Vente en ligne`, `Depuis le <b>19 juin 2026</b>, une fonction de rétractation en ligne est obligatoire (art. L. 221-21 C. conso.).`],
+  [`Bail commercial`, `Loi du 26 mai 2026 : paiement mensuel à la demande de certains locataires et garanties limitées à un trimestre de loyer (art. L. 145-32-1 C. com.).`],
+  [`Entretien de parcours`, `Loi du 24 octobre 2025 : il remplace l'entretien professionnel, dans l'année d'embauche puis tous les <b>quatre ans</b>.`],
+  [`Transparence des salaires`, `La directive devait être transposée le 7 juin 2026. Un projet de loi a été présenté en septembre ; adoption non trouvée à fin décembre 2026.`],
   [`Cession d'entreprise`, `Loi n° 2026-403 du 26 mai 2026 : information préalable des salariés ramenée de deux mois à <b>un mois</b>, amende civile plafonnée à 0,5 % du prix (2 % auparavant).`],
   [`Concentrations`, `Même loi : seuils de notification portés à <b>250 M€</b> (total mondial) et <b>80 M€</b> (en France, pour deux entreprises au moins), depuis septembre 2026.`],
   [`Cybersécurité`, `Loi n° 2026-1234 du 23 décembre 2026 : la directive NIS 2 est transposée. Des décrets d'application sont encore attendus.`],
@@ -57,6 +69,13 @@ window.CLAUSES = [
 ];
 
 window.FICHES = [
+  { b: 1, t: `Relations entre professionnels et consommateurs`, l: [
+    [`Délais de paiement entre professionnels`, `60 jours après l'émission de la facture au maximum, ou 45 jours fin de mois (art. L. 441-10 C. com.).`], [`Rétractation du consommateur`, `14 jours à distance (art. L. 221-18 C. conso.), 12 mois de plus sans information ; fonction en ligne depuis le 19 juin 2026.`],
+    [`Pourparlers`, `Liberté et bonne foi ; pas d'indemnisation du gain attendu (art. 1112 C. civ.).`], [`Vices cachés`, `Deux ans dès la découverte ; le vendeur professionnel est présumé connaître le vice.`]] },
+  { b: 1, t: `Contrat bouleversé : force majeure ou imprévision ?`, l: [
+    [`Force majeure (art. 1218)`, `L'exécution est empêchée : suspension ou résolution.`], [`Imprévision (art. 1195)`, `L'exécution est possible mais ruineuse : renégociation, en continuant d'exécuter.`], [`Clause contraire`, `Vérifier si le risque a été accepté : l'article 1195 n'est pas d'ordre public.`]] },
+  { b: 1, t: `Entreprise en difficulté : quelle porte est ouverte ?`, l: [
+    [`Pas de cessation des paiements`, `Mandat ad hoc, conciliation, sauvegarde.`], [`Cessation depuis 45 jours au plus`, `Conciliation ou redressement ; plus de sauvegarde.`], [`Au-delà`, `Redressement ou liquidation ; le retard expose le dirigeant.`]] },
   { b: 2, t: `Racheter une société : que transmet-on ?`, l: [
     [`Cession de titres`, `La société reste la même : contrats, dettes, litiges et salariés demeurent. Vérifier les clauses de changement de contrôle et d'agrément.`],
     [`Fusion`, `Transmission universelle du patrimoine et dissolution sans liquidation de l'absorbée (art. L. 236-3 C. com.). Attention aux contrats conclus en considération de la personne.`],
@@ -103,7 +122,14 @@ window.FICHES = [
     [`Collectif`, `Information-consultation du CSE (art. L. 2312-38).`], [`Données`, `Finalité, durée, analyse d'impact si surveillance systématique.`]] },
   { b: 3, t: `Droit de la concurrence`, l: [
     [`Ententes`, `Art. L. 420-1 C. com. et 101 TFUE : prix, marchés, échanges d'informations sensibles.`], [`Abus de position dominante`, `Art. L. 420-2 C. com. et 102 TFUE.`],
-    [`Sanction`, `Jusqu'à 10 % du chiffre d'affaires mondial ; clémence possible pour qui révèle l'entente.`], [`Rupture brutale`, `Préavis selon la durée de la relation ; pas de contestation de durée à partir de 18 mois (art. L. 442-1 II C. com.).`]] }
+    [`Sanction`, `Jusqu'à 10 % du chiffre d'affaires mondial ; clémence possible pour qui révèle l'entente.`], [`Rupture brutale`, `Préavis selon la durée de la relation ; pas de contestation de durée à partir de 18 mois (art. L. 442-1 II C. com.).`]] },
+  { b: 4, t: `Droit du travail du manager`, l: [
+    [`Modifier le contrat`, `Accord du salarié nécessaire ; les conditions de travail relèvent du pouvoir de direction.`], [`Sanctionner`, `Dans les deux mois de la connaissance des faits, une seule fois (art. L. 1332-4 C. trav.).`],
+    [`Durées maximales`, `10 heures par jour, 48 heures par semaine, 11 heures de repos quotidien, sauf dérogations.`], [`Objectifs et prime`, `Réalisables et connus en début d'exercice ; à défaut, variable dû.`]] },
+  { b: 4, t: `Santé, harcèlement, handicap`, l: [
+    [`Obligation de sécurité`, `Prévenir et réagir (art. L. 4121-1 C. trav.), sans attendre la preuve du harcèlement.`], [`Dénonciation de bonne foi`, `Aucune mesure défavorable, à peine de nullité (art. L. 1152-2 et L. 1152-3).`], [`Handicap`, `Aménagement approprié, sauf charge disproportionnée (art. L. 5213-6).`]] },
+  { b: 4, t: `Feuille de route en une page`, l: [
+    [`Objectif`, `Résultat, indicateur, date.`], [`Actions`, `Lots, jalons, responsable unique, livrable.`], [`Ressources`, `Charge comparée à la capacité, budget, compétences.`], [`Risques`, `Probabilité, gravité, parade, plan B.`], [`Pilotage`, `Point hebdomadaire, comité mensuel, registre des décisions.`]] }
 ];
 
 window.CARTES = [
@@ -146,5 +172,21 @@ window.CARTES = [
   [3, `Assurance cyber : dans quel délai déposer plainte ?`, `72 heures après la connaissance de l'atteinte.`],
   [3, `Mesure permettant d'obtenir une preuve avant tout procès ?`, `L'article 145 du Code de procédure civile.`],
   [3, `Litige avec un hôpital public : quel juge ?`, `En principe le juge administratif, le contrat relevant de la commande publique.`],
-  [3, `Comment hiérarchiser des risques ?`, `Matrice gravité × probabilité, puis ordre de priorité et moyens affectés.`]
+  [3, `Comment hiérarchiser des risques ?`, `Matrice gravité × probabilité, puis ordre de priorité et moyens affectés.`],
+  [1, `Délai de paiement maximal entre professionnels ?`, `60 jours après l'émission de la facture ou, par dérogation expresse, 45 jours fin de mois.`],
+  [1, `Peut-on réclamer le bénéfice attendu d'un contrat jamais signé ?`, `Non (art. 1112 C. civ.) : seulement les dépenses et pertes causées par la faute.`],
+  [1, `Force majeure ou imprévision : quel critère les sépare ?`, `L'exécution empêchée, ou seulement excessivement onéreuse.`],
+  [1, `Que contient la mineure d'un syllogisme ?`, `Les faits du cas, qualifiés et placés face aux conditions de la règle. Aucune règle nouvelle.`],
+  [1, `Que devient la première conclusion dans un syllogisme imbriqué ?`, `Un élément de la mineure du raisonnement suivant.`],
+  [1, `Délai pour déclarer la cessation des paiements ?`, `45 jours, sauf conciliation demandée dans ce délai (art. L. 631-4 C. com.).`],
+  [1, `Caution donnée par une SA : qui autorise ?`, `Le conseil d'administration (art. L. 225-35 C. com.).`],
+  [1, `Trois indices de subordination ?`, `Le pouvoir de donner des ordres, de contrôler et de sanctionner.`],
+  [4, `Délai pour engager une procédure disciplinaire ?`, `Deux mois à compter de la connaissance des faits (art. L. 1332-4 C. trav.).`],
+  [4, `Objectifs communiqués en cours d'année : conséquence ?`, `En principe inopposables : la rémunération variable est due en totalité.`],
+  [4, `Changer le lieu de travail sans clause de mobilité ?`, `Possible dans le même secteur géographique ; sinon l'accord du salarié est nécessaire.`],
+  [4, `Quatre critères d'ordre des licenciements économiques ?`, `Charges de famille, ancienneté, difficultés de réinsertion, qualités professionnelles (art. L. 1233-5 C. trav.).`],
+  [4, `Faut-il attendre la preuve du harcèlement pour agir ?`, `Non : l'obligation de sécurité impose de protéger et d'enquêter immédiatement.`],
+  [4, `Que contient un reporting utile ?`, `Avancement, réussites, risques et décisions attendues, en une page.`],
+  [4, `Le manager partie au conflit peut-il être médiateur ?`, `Non, il faut un tiers neutre.`],
+  [4, `Confidentialité des consultations du juriste d'entreprise : quel texte ?`, `La loi n° 2026-122 du 23 février 2026, sous conditions strictes.`]
 ];
