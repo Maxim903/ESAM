@@ -119,7 +119,7 @@ function creer(canvas) {
   const etag = new Group(); etag.position.set(-10.6, 0, 0); etag.rotation.y = Math.PI / 2; sc.add(etag); let taille = [6, 2.6, 1.6];
   const vider = g => { g.traverse(o => { if (o.isMesh) { o.geometry.dispose(); if (o.material.map) { o.material.map.dispose(); o.material.dispose(); } } }); g.clear(); };
   function ranger(l, large) {
-    vider(etag); const max = !large ? 10 : l.length > 20 ? 26 : innerWidth > 700 ? 16 : 8, rang = Math.ceil(l.length / max) || 1, w = .5, col = Math.min(max, l.length || 1), W = Math.max(col * (w + .07), 3) + .3;
+    vider(etag); const max = !large ? 10 : l.length > 24 ? 23 : innerWidth <= 700 ? 8 : l.length > 16 ? 12 : 16, rang = Math.ceil(l.length / max) || 1, w = .5, col = Math.min(max, l.length || 1), W = Math.max(col * (w + .07), 3) + .3;
     for (let r = 0; r < rang; r++) { const y = 1.2 + (rang - 1 - r) * 2.75; pose(new BoxGeometry(W + .3, .12, 1.1), bois, 0, y - .06, 0, etag); pose(new BoxGeometry(W + .32, .03, 1.12), or, 0, y - .135, 0, etag);
       l.slice(r * max, (r + 1) * max).forEach((s, i, t) => { const h = 2.25 + ((i * 7) % 3) * .08, g = new Group(), c = BLOC[s.b]; pose(new RoundedBoxGeometry(w, h, .8, 2, .03), M(c, .5), 0, 0, 0, g);
         const f = new Mesh(new PlaneGeometry(w - .03, h - .05), new MeshStandardMaterial({ map: tranche(c, s.t, String(s.niv)), roughness: .5 })); f.position.z = .404; g.add(f);

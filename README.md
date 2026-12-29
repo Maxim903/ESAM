@@ -1,6 +1,6 @@
 # Prépa juriste d'affaires
 
-Site d'entraînement au titre RNCP40682 : 52 sujets (10 à 16 par bloc, dont 6 examens blancs complets pour chacun des blocs 2 et 3), trois niveaux de complexité, QCM, corrigés et notes sur 20.
+Site d'entraînement au titre RNCP40682 : 68 sujets (10 à 24 par bloc, dont, pour chacun des blocs 2 et 3, 6 examens blancs complets et 8 versions de l'épreuve classées de la moins dense à la plus dense), trois niveaux de complexité, QCM, corrigés et notes sur 20.
 Site statique, sans installation ni compilation : ouvrir `index.html`.
 
 ## Héberger sur Vercel
@@ -11,7 +11,7 @@ Site statique, sans installation ni compilation : ouvrir `index.html`.
 
 ## Fichiers
 
-- `data/bloc1.js` à `data/bloc4.js` (et `bloc2b.js`, `bloc3b.js`, puis `blancs2.js` et `blancs3.js` pour les examens blancs complets) : sujets et corrigés, un point par ligne `Critère | développement`
+- `data/bloc1.js` à `data/bloc4.js` (et `bloc2b.js`, `bloc3b.js`, puis `blancs2.js` et `blancs3.js` pour les examens blancs complets, `versions2.js` et `versions3.js` pour les versions 1 à 8) : sujets et corrigés, un point par ligne `Critère | développement`
 - `data/niveaux.js` : niveaux de complexité et raisonnements clés
 - `data/qcm.js` : QCM par cas ; les bonnes réponses sont écrites en premier et mélangées à l'affichage
 - `data/ressources.js` : méthode, clauses, fiches, cartes, nouveautés

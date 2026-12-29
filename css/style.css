@@ -145,3 +145,15 @@ footer{position:relative;background:#0b1230;border-color:#2b3a72;color:#cdd6f2;d
 @media(max-width:700px){.leg{top:12px;bottom:auto;padding:0 12px;justify-content:space-between}.fen{height:30vh;min-height:200px}[data-page=sujets] .fen{height:32vh;min-height:220px}.feuille{border-radius:18px 18px 0 0;margin-bottom:0}}
 /* carte de révision qui se retourne */
 @media(prefers-reduced-motion:no-preference){.carte.tourne{animation:tourne .5s cubic-bezier(.2,.7,.2,1)}@keyframes tourne{from{transform:perspective(1100px) rotateY(-95deg)}to{transform:none}}}
+
+/* sujet imprimé, dans la présentation de l'épreuve */
+#imp{display:none}
+@media print{
+@page{size:A4;margin:18mm 20mm 18mm;@bottom-right{content:counter(page);font:11pt "Times New Roman",Times,serif}}
+.imprime{background:#fff!important}.imprime>*:not(#imp){display:none!important}
+.imprime #imp{display:block;color:#000;color-scheme:light;font:12pt/1.27 "Times New Roman","Liberation Serif",Times,serif}
+.papier{break-after:page}.papier:last-child{break-after:auto}
+.papier p{margin:0 0 7pt;max-width:none}.papier .cen{text-align:center}.papier ul{margin:0 0 8pt;padding-left:26pt}.papier li{margin:0 0 2pt}
+.papier h2,.papier h3{font:bold 12pt/1.3 "Times New Roman","Liberation Serif",Times,serif;text-decoration:underline;margin:14pt 0 6pt;break-after:avoid;color:#000}
+.papier h2.cen{margin-top:20pt}.papier .qp{margin:0 0 8pt}.papier p,.papier li{orphans:3;widows:3}
+}
