@@ -113,13 +113,13 @@ function creer(canvas) {
   const codes = new Group(); centre.add(codes); let prises = [], survol = null, ouvert = null;
   const quatre = [[1, 'Conseiller et accompagner'], [2, 'Contrats, statuts, actifs numériques'], [3, 'Conformité, risques et litiges'], [4, 'Projets et équipe juridique']];
   function faireCodes() { codes.clear(); quatre.forEach(([n, t], i) => { const a = (i - 1.5) * .36, r = 4.6, g = new Group(); g.position.set(Math.sin(a) * r, 0, Math.cos(a) * r - 2.6); g.rotation.y = a * .9; pose(new CylinderGeometry(.72, .78, .34, 48), marbre, 0, .17, 0, g);
-    const l = livre(1.12, 1.56, .3, BLOC[n], couverture(BLOC[n], String(n), t, '10 sujets')); l.position.y = .34 + .78 + .02; l.rotation.y = -.16; l.userData = { ...l.userData, type: 'bloc', id: n, y: l.position.y, ry: l.rotation.y, l: 0 }; g.add(l); codes.add(g); }); }
+    const l = livre(1.12, 1.56, .3, BLOC[n], couverture(BLOC[n], String(n), t, SUJETS.filter(s => s.b === n).length + ' sujets')); l.position.y = .34 + .78 + .02; l.rotation.y = -.16; l.userData = { ...l.userData, type: 'bloc', id: n, y: l.position.y, ry: l.rotation.y, l: 0 }; g.add(l); codes.add(g); }); }
 
   /* étagère des sujets */
   const etag = new Group(); etag.position.set(-10.6, 0, 0); etag.rotation.y = Math.PI / 2; sc.add(etag); let taille = [6, 2.6, 1.6];
   const vider = g => { g.traverse(o => { if (o.isMesh) { o.geometry.dispose(); if (o.material.map) { o.material.map.dispose(); o.material.dispose(); } } }); g.clear(); };
   function ranger(l, large) {
-    vider(etag); const max = large ? 20 : 10, rang = Math.ceil(l.length / max) || 1, w = .5, col = Math.min(max, l.length || 1), W = Math.max(col * (w + .07), 3) + .3;
+    vider(etag); const max = !large ? 10 : l.length > 20 ? 26 : innerWidth > 700 ? 16 : 8, rang = Math.ceil(l.length / max) || 1, w = .5, col = Math.min(max, l.length || 1), W = Math.max(col * (w + .07), 3) + .3;
     for (let r = 0; r < rang; r++) { const y = 1.2 + (rang - 1 - r) * 2.75; pose(new BoxGeometry(W + .3, .12, 1.1), bois, 0, y - .06, 0, etag); pose(new BoxGeometry(W + .32, .03, 1.12), or, 0, y - .135, 0, etag);
       l.slice(r * max, (r + 1) * max).forEach((s, i, t) => { const h = 2.25 + ((i * 7) % 3) * .08, g = new Group(), c = BLOC[s.b]; pose(new RoundedBoxGeometry(w, h, .8, 2, .03), M(c, .5), 0, 0, 0, g);
         const f = new Mesh(new PlaneGeometry(w - .03, h - .05), new MeshStandardMaterial({ map: tranche(c, s.t, String(s.niv)), roughness: .5 })); f.position.z = .404; g.add(f);

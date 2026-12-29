@@ -74,7 +74,7 @@ V.accueil = () => {
   const next = encours || SUJETS.find(s => s.b === bloc && lus(s.id).etat === 'vide') || SUJETS.find(s => lus(s.id).etat === 'vide') || SUJETS[0];
   const [h, a] = lien(next), n = dues().length;
   return `<section class="hall"><div class="dire"><h1>Entrez dans la bibliothèque du juriste d'affaires.</h1>
-  <p>Quarante sujets d'examen et 133 questions de QCM pour préparer le titre RNCP40682. Saisissez un code pour ouvrir son bloc.</p>
+  <p>Cinquante-deux sujets, dont douze examens blancs complets, et 133 questions de QCM pour préparer le titre RNCP40682. Saisissez un code pour ouvrir son bloc.</p>
   <div class="row"><a class="btn jaune" href="${h}">${a} : ${esc(next.t.replace('Épreuve blanche ESAM : ', ''))}</a><a class="btn ghost" href="#qcm">Faire un QCM</a>${n ? `<a class="btn ghost" href="#cartes">Réviser ${n} carte${n > 1 ? 's' : ''}</a>` : ''}</div>
   <div class="codes" role="group" aria-label="Ouvrir un bloc">${BLOCS.map(b => `<button class="b${b.n}" data-bl="${b.n}">Bloc ${b.n}</button>`).join('')}</div></div><div class="fen"></div></section>
   <div class="feuille"><div class="ech"><h2>Prochaines échéances</h2>${EPREUVES.map((e, i) => `<div class="ec e${i + 1}"><h3>${e.t}</h3><p>${e.l}</p><div class="cpt" role="timer" aria-label="Temps restant, ${e.t}" data-cpt="${i}"></div></div>`).join('')}</div>
@@ -86,10 +86,10 @@ V.accueil = () => {
   <h2>Ce qui a changé récemment</h2><p class="mut">Des cours plus anciens peuvent donner l'état antérieur du droit.</p>
   <dl class="news">${NOUVEAU.map(([t, x]) => `<dt>${t}</dt><dd>${x}</dd>`).join('')}</dl></div>`;
 };
-const choix = () => SUJETS.filter(s => (!S.f.b || s.b === S.f.b) && (!S.f.n || s.niv === S.f.n)).sort((a, b) => a.b - b.b || a.niv - b.niv);
+const choix = () => SUJETS.filter(s => (!S.f.b || s.b === S.f.b) && (!S.f.n || s.niv === S.f.n) && (!S.f.e || s.eb)).sort((a, b) => a.b - b.b || !!a.eb - !!b.eb || a.niv - b.niv);
 V.sujets = () => { const l = choix();
-  return `<h1>Sujets</h1><p class="lead">Dix sujets par bloc, 4 heures chacun, avec corrigé et note sur 20. Choisissez votre bloc et votre niveau.</p>
-${chips('Bloc', BL, S.f.b, 'fb')}${chips('Niveau de complexité', NV, S.f.n, 'fn')}
+  return `<h1>Sujets</h1><p class="lead">Quatre heures par sujet, avec corrigé et note sur 20. Les <b>examens blancs complets</b> des blocs 2 et 3 reprennent la configuration de l'épreuve de l'école : mêmes parties, mêmes types de documents, mêmes consignes.</p>
+${chips('Type de sujet', [[0, 'Tous les sujets'], [1, 'Examens blancs complets']], S.f.e || 0, 'fe')}${chips('Bloc', BL, S.f.b, 'fb')}${chips('Niveau de complexité', NV, S.f.n, 'fn')}
 <dl class="news">${[1, 2, 3].filter(n => !S.f.n || S.f.n === n).map(n => `<dt>${pill(n)}</dt><dd>${NIVEAUX[n].d}</dd>`).join('')}</dl>
 <div class="row" style="margin-top:14px"><button class="go" data-a="hasard">Tirer un sujet au hasard</button><span class="mut">${l.length} sujet${l.length > 1 ? 's' : ''} dans cette sélection</span></div>
 ${BLOCS.filter(b => l.some(s => s.b === b.n)).map(b => `<h2>Bloc ${b.n} : ${b.t.toLowerCase()}</h2>${[1, 4].includes(b.n) ? `<p class="mut">Le dossier ne contient pas de sujet blanc pour ce bloc. La structure est donc construite d'après le référentiel${b.n === 4 ? ', sous la forme d’un rapport d’analyse professionnelle,' : ''} et peut différer de l'épreuve réelle.</p>` : ''}${l.filter(s => s.b === b.n).map(s => { const [h, a] = lien(s); return `<div class="sujet"><div>${pill(s.niv)}<h3>${esc(s.t)}</h3><p>${s.sect}. ${s.op}.</p><p class="etat">${s.diff}</p><p class="etat"><b>${etat(s)}</b></p></div><div class="row"><a class="btn ${a === 'Composer' || a === 'Reprendre' ? 'go' : ''}" href="${h}">${a}</a></div></div>`; }).join('')}`).join('')}`; };
@@ -237,7 +237,8 @@ addEventListener('click', e => {
   if (d.c) { const i = dues()[0], n = d.c === '1' ? Math.min((S.cartes[i]?.n || 0) + 1, 4) : 0; 
     if (n) S.cartes[i] = { n, d: jour() + JOURS[n] }; else { S.cartes[i] = { n: 0, d: jour() }; ratees = [...ratees.filter(x => x !== i), i]; }
     vu = false; sauver(); dessiner(); return $('[data-a=voir]')?.focus(); }
-  if (d.fb) { S.f.b = +d.fb; sauver(); dessiner(); return $(`[data-fb="${d.fb}"]`).focus(); }
+  if (d.fb) { S.f.b = +d.fb; if ([1, 4].includes(S.f.b)) S.f.e = 0; sauver(); dessiner(); return $(`[data-fb="${d.fb}"]`).focus(); }
+  if (d.fe) { S.f.e = +d.fe; if (S.f.e && [1, 4].includes(S.f.b)) S.f.b = 0; sauver(); dessiner(); return $(`[data-fe="${d.fe}"]`).focus(); }
   if (d.fn) { S.f.n = +d.fn; sauver(); dessiner(); return $(`[data-fn="${d.fn}"]`).focus(); }
   if (d.serie) { const k = d.serie, l = QCM.filter(c => c.b === +k[1]); lancerQcm(k, k.endsWith('x') ? melange(l).slice(0, 2) : l.filter(c => c.niv === +k[3])); return cur.v === 'serie' && rendre(); }
   if (d.o) { const r = S.run, x = +d.o, q = items(r)[r.i].q, nb = q[4] || 1; r.sel = r.sel.includes(x) ? r.sel.filter(y => y !== x) : q[0] !== 'O' && nb === 1 ? [x] : q[0] !== 'O' && r.sel.length >= nb ? r.sel : [...r.sel, x]; sauver(); dessiner(); return $(`[data-o="${x}"]`).focus({ preventScroll: true }); }
