@@ -235,11 +235,9 @@ addEventListener('pagehide', sauver);
 /* Deux onglets ouverts : reprendre ce que l'autre vient d'enregistrer, au lieu de l'écraser. */
 addEventListener('storage', e => { if (e.key === KEY && e.newValue) try { S = Object.assign(S, JSON.parse(e.newValue)); } catch { /* valeur illisible : on garde la nôtre */ } });
 
-function start(d) {
-  try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || 'null') || d.S || {}); } catch { S = Object.assign(S, d.S || {}); }
-  rendre(); if (d.tic && cur.v === 'sujet') lancer();
+function start() {
+  try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || 'null') || {}); } catch { /* stockage indisponible : on part d'une copie vierge */ }
+  rendre();
 }
-const hot = window.claude?.hot;
-hot?.snapshot?.(() => ({ S, tic: !!tic }));
-hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
+start();
 })();
