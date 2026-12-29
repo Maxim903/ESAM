@@ -29,3 +29,4 @@ NODE_PATH=./node_modules npx esbuild chemin/vers/src/scene.js --bundle --minify 
 
 Le site n'enregistre rien dans le navigateur : quitter une épreuve, une série de QCM ou une séance de cartes l'efface, et les notes disparaissent à la fermeture de la page.
 Les sujets sont fictifs et non officiels. Les réponses ne sont ni enregistrées ni envoyées.
+Les visites sont comptées par rubrique, de façon anonyme, avec Vercel Web Analytics (à activer dans l'onglet Analytics du projet, puis redéployer).

@@ -191,6 +191,9 @@ function fin(r, l) {
 let cur = {};
 /* Du travail serait perdu en partant : une réponse écrite, pas encore évaluée. */
 const enjeu = () => !!cur.s && !lus(cur.s.id).fini && qs(cur.s).some(q => mots(lus(cur.s.id).r[q.id] || ''));
+/* Statistiques de visite anonymes (Vercel Web Analytics) : seul le nom de la rubrique est envoyé, jamais le sujet, les réponses ni les notes. */
+let vue = '';
+const compter = () => { const r = '/' + (cur.v === 'accueil' ? '' : cur.v); if (window.va && r !== vue) va('pageview', { route: r, path: vue = r }); };
 function rendre() {
   const h = decodeURIComponent(location.hash.slice(1)) || 'accueil';
   if (/^partie\d$/.test(h) || h === 'vue') return;
@@ -203,7 +206,7 @@ function rendre() {
   if (h !== 'qcm-serie') S.run = null; if (h !== 'cartes') { S.sues = []; ratees = []; } if (h !== 'clauses') S.clauses = {};
   cur = s ? { v: m[1], s } : { v: h === 'qcm-serie' ? 'serie' : V[h] && !['sujet', 'corrige', 'serie'].includes(h) ? h : 'accueil' };
   if (cur.v !== 'cartes') vu = false;
-  dessiner(); scrollTo({ top: 0, behavior: 'instant' });
+  dessiner(); scrollTo({ top: 0, behavior: 'instant' }); compter();
 }
 function dessiner() {
   const el = $('#vue'), s = cur.s;
@@ -300,5 +303,9 @@ setInterval(majCompteurs, 1000);
 addEventListener('visibilitychange', majCompteurs);
 /* Les versions précédentes du site enregistraient les copies : on efface ces traces. */
 try { localStorage.removeItem('prepa-ja-1'); } catch { /* stockage bloqué : rien à effacer */ }
+if (location.protocol === 'https:') {
+  window.va = window.va || ((...a) => (window.vaq = window.vaq || []).push(a));
+  const x = document.createElement('script'); x.src = '/_vercel/insights/script.js'; x.defer = true; x.dataset.disableAutoTrack = '1'; document.head.append(x);
+}
 rendre();
 })();
