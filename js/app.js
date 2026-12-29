@@ -1,8 +1,8 @@
-/* Application : navigation par #ancre, copies et résultats gardés dans le navigateur. */
+/* Application : navigation par #ancre, rien n'est conservé dans le navigateur (tout s'efface en quittant l'étape ou la page). */
 (() => {
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const KEY = 'prepa-ja-1', DUREE = 4 * 3600, JOURS = [0, 1, 3, 7, 14];
+const DUREE = 4 * 3600;
 /* Échéances à l'heure de Paris (h = heure connue ; sinon compte en jours seulement). */
 const EPREUVES = [
   { b: 2, t: 'Bloc 2', d: '2027-01-28T09:00:00+01:00', l: '28 janvier 2027, 9 h à 13 h', h: 1, fin: 4 },
@@ -22,11 +22,10 @@ function reste(e) {
 const majCompteurs = () => $$('[data-cpt]').forEach(x => { const h = reste(EPREUVES[x.dataset.cpt]); if (x.dataset.v !== h) { x.dataset.v = h; x.innerHTML = h; } });
 const PAGES = [['accueil', 'Accueil'], ['sujets', 'Sujets'], ['qcm', 'QCM'], ['methode', 'Méthode'], ['clauses', 'Clauses'], ['fiches', 'Fiches'], ['cartes', 'Cartes'], ['referentiel', 'Référentiel']];
 const NIV = { A: 'Expertise', B: 'Maîtrise', C: 'Acquis', D: 'En cours', E: 'Non acquis' };
-let S = { copies: {}, cartes: {}, clauses: {}, f: { b: 0, n: 0 }, run: null, notes: {} }, tic = null, vu = false, filtre = 0, sauveOk = true, ratees = [];
+/* copies : épreuve ouverte ; bilans et notes : résultats de la visite, en mémoire seulement. */
+const S = { copies: {}, bilans: {}, sues: [], clauses: {}, f: { b: 0, n: 0 }, run: null, notes: {} }; let tic = null, vu = false, filtre = 0, ratees = [];
 
-const sauver = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); sauveOk = true; } catch { sauveOk = false; } };
 const dire = m => { const t = $('#statut'); t.textContent = m; t.classList.add('on'); clearTimeout(dire.t); dire.t = setTimeout(() => t.classList.remove('on'), 2600); };
-const jour = (d = new Date()) => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
 const mots = t => (t.trim().match(/\S+/g) || []).length;
 const hms = s => { const n = Math.max(0, Math.floor(Math.abs(s))), p = x => String(x).padStart(2, '0'); return `${Math.floor(n / 3600)}:${p(Math.floor(n / 60) % 60)}:${p(n % 60)}`; };
 const texte = h => { const d = document.createElement('div'); d.innerHTML = h.replace(/<\/(li|p)>/g, '\n').replace(/<ul>/g, '\n').replace(/<li>/g, '- '); return d.textContent.trim(); };
@@ -48,14 +47,12 @@ function resultat(s, c) {
   return out;
 }
 function dernier(k) {
-  const l = SUJETS.filter(s => comps(s).includes(k) && lus(s.id).etat === 'evalue').sort((a, b) => lus(b.id).date - lus(a.id).date);
-  return l[0] ? resultat(l[0], lus(l[0].id))[k] : null;
+  const l = SUJETS.filter(s => comps(s).includes(k) && S.bilans[s.id]).sort((a, b) => S.bilans[b.id].date - S.bilans[a.id].date);
+  return l[0] ? resultat(l[0], S.bilans[l[0].id])[k] : null;
 }
 const badge = n => n ? `<span class="niv ${'ABC'.includes(n) ? 'ok' : 'ko'}" title="${NIV[n]}">${n}</span>` : `<span class="niv" title="Pas encore évaluée">–</span>`;
-const dues = () => CARTES.map((c, i) => i).filter(i => (!filtre || CARTES[i][0] === filtre) && (S.cartes[i]?.d ?? 0) <= jour()).sort((a, b) => ratees.indexOf(a) - ratees.indexOf(b));
-const etat = s => { const c = lus(s.id), n = qs(s).filter(q => mots(c.r[q.id] || '')).length;
-  return c.etat === 'vide' ? 'À faire' : c.etat === 'cours' ? `En cours : ${n} réponse${n > 1 ? 's' : ''} sur ${qs(s).length}` : c.etat === 'rendu' ? `Rendue, à évaluer` : `Évaluée : ${n20(note(s, c))}, ${Object.values(resultat(s, c)).filter(x => 'ABC'.includes(x)).length} compétences sur ${comps(s).length} au niveau C ou plus`; };
-const lien = s => { const e = lus(s.id).etat; return e === 'rendu' || e === 'evalue' ? [`#corrige-${s.id}`, 'Voir la correction'] : [`#sujet-${s.id}`, e === 'cours' ? 'Reprendre' : 'Composer']; };
+const dues = () => CARTES.map((c, i) => i).filter(i => (!filtre || CARTES[i][0] === filtre) && !S.sues.includes(i)).sort((a, b) => ratees.indexOf(a) - ratees.indexOf(b));
+const etat = s => { const c = S.bilans[s.id]; return c ? `Évaluée pendant cette visite : ${n20(note(s, c))}` : ''; };
 
 /* Note sur 20 : part des points cochés, pondérée par le temps conseillé de chaque question. */
 const part = (q, c) => q.k.filter((_, i) => c.ok[q.id + '.' + i]).length / q.k.length;
@@ -70,17 +67,15 @@ const syl = l => `<div class="syl">${l.map(([M, m, C], i) => { const n = l.lengt
 const V = {};
 V.accueil = () => {
   const bloc = (EPREUVES.find(e => !passe(e)) || EPREUVES[1]).b;
-  const encours = SUJETS.find(s => lus(s.id).etat === 'cours') || SUJETS.find(s => lus(s.id).etat === 'rendu');
-  const next = encours || SUJETS.find(s => s.b === bloc && lus(s.id).etat === 'vide') || SUJETS.find(s => lus(s.id).etat === 'vide') || SUJETS[0];
-  const [h, a] = lien(next), n = dues().length;
+  const next = SUJETS.find(s => s.b === bloc && !S.bilans[s.id]) || SUJETS[0], n = CARTES.length;
   return `<section class="hall"><div class="dire"><h1>Entrez dans la bibliothèque du juriste d'affaires.</h1>
   <p>Soixante-huit sujets, dont douze examens blancs complets et seize versions de l'épreuve graduées de 1 à 8, et 133 questions de QCM pour préparer le titre RNCP40682. Saisissez un code pour ouvrir son bloc.</p>
-  <div class="row"><a class="btn jaune" href="${h}">${a} : ${esc(next.t.replace('Épreuve blanche ESAM : ', ''))}</a><a class="btn ghost" href="#qcm">Faire un QCM</a>${n ? `<a class="btn ghost" href="#cartes">Réviser ${n} carte${n > 1 ? 's' : ''}</a>` : ''}</div>
+  <div class="row"><a class="btn jaune" href="#sujet-${next.id}">Composer : ${esc(next.t.replace('Épreuve blanche ESAM : ', ''))}</a><a class="btn ghost" href="#qcm">Faire un QCM</a><a class="btn ghost" href="#cartes">Réviser ${n} cartes</a></div>
   <div class="codes" role="group" aria-label="Ouvrir un bloc">${BLOCS.map(b => `<button class="b${b.n}" data-bl="${b.n}">Bloc ${b.n}</button>`).join('')}</div></div><div class="fen"></div></section>
   <div class="feuille"><div class="ech"><h2>Prochaines échéances</h2>${EPREUVES.map((e, i) => `<div class="ec e${i + 1}"><h3>${e.t}</h3><p>${e.l}</p><div class="cpt" role="timer" aria-label="Temps restant, ${e.t}" data-cpt="${i}"></div></div>`).join('')}</div>
-  <h2>Où vous en êtes</h2><p class="mut">Dernière auto-évaluation. Un bloc est validé quand toutes ses compétences atteignent au moins C.</p>
+  <h2>Vos résultats de cette visite</h2><p class="mut">Ils s'effacent quand vous fermez ou actualisez la page. Un bloc est validé quand toutes ses compétences atteignent au moins C.</p>
   <div>${BLOCS.map(b => { const k = Object.keys(COMP).filter(k => k[1] == b.n), ok = k.filter(x => 'ABC'.includes(dernier(x) || '-')).length;
-    const no = SUJETS.filter(s => s.b === b.n && lus(s.id).etat === 'evalue').map(s => note(s, lus(s.id))), qn = Object.entries(S.notes).filter(([x]) => x[1] == b.n).map(([, l]) => l[l.length - 1].n);
+    const no = SUJETS.filter(s => s.b === b.n && S.bilans[s.id]).map(s => note(s, S.bilans[s.id])), qn = Object.entries(S.notes).filter(([x]) => x[1] == b.n).map(([, l]) => l[l.length - 1].n);
     const moy = l => l.length ? n20(l.reduce((a, x) => a + x, 0) / l.length) : 'pas encore';
     return `<details><summary>Bloc ${b.n} : ${ok} compétence${ok > 1 ? 's' : ''} sur ${k.length} acquise${ok > 1 ? 's' : ''}</summary><div><p>Moyenne des sujets : <b>${moy(no)}</b>. Moyenne des QCM : <b>${moy(qn)}</b>.</p>${k.map(x => `<div class="comp"><span>${COMP[x]}</span>${badge(dernier(x))}</div>`).join('')}</div></details>`; }).join('')}</div>
   <h2>Ce qui a changé récemment</h2><p class="mut">Des cours plus anciens peuvent donner l'état antérieur du droit.</p>
@@ -94,12 +89,12 @@ V.sujets = () => { const l = choix();
 ${chips('Type de sujet', [[0, 'Tous les sujets'], [1, 'Examens blancs complets'], [2, 'Versions 1 à 8']], S.f.e || 0, 'fe')}${chips('Bloc', BL, S.f.b, 'fb')}${chips('Niveau de complexité', NV, S.f.n, 'fn')}
 <dl class="news">${[1, 2, 3].filter(n => !S.f.n || S.f.n === n).map(n => `<dt>${pill(n)}</dt><dd>${NIVEAUX[n].d}</dd>`).join('')}</dl>
 <div class="row" style="margin-top:14px"><button class="go" data-a="hasard">Tirer un sujet au hasard</button><span class="mut">${l.length} sujet${l.length > 1 ? 's' : ''} dans cette sélection</span></div>
-${BLOCS.filter(b => l.some(s => s.b === b.n)).map(b => `<h2>Bloc ${b.n} : ${b.t.toLowerCase()}</h2>${[1, 4].includes(b.n) ? `<p class="mut">Le dossier ne contient pas de sujet blanc pour ce bloc. La structure est donc construite d'après le référentiel${b.n === 4 ? ', sous la forme d’un rapport d’analyse professionnelle,' : ''} et peut différer de l'épreuve réelle.</p>` : ''}${l.filter(s => s.b === b.n).map(s => { const [h, a] = lien(s); return `<div class="sujet"><div>${pill(s.niv)}<h3>${esc(s.t)}</h3><p>${s.sect}. ${s.op}.</p>${s.ver ? `<p class="etat">${dense(s)}</p>` : ''}<p class="etat">${s.diff}</p><p class="etat"><b>${etat(s)}</b></p></div><div class="row"><a class="btn ${a === 'Composer' || a === 'Reprendre' ? 'go' : ''}" href="${h}">${a}</a></div></div>`; }).join('')}`).join('')}`; };
+${BLOCS.filter(b => l.some(s => s.b === b.n)).map(b => `<h2>Bloc ${b.n} : ${b.t.toLowerCase()}</h2>${[1, 4].includes(b.n) ? `<p class="mut">Le dossier ne contient pas de sujet blanc pour ce bloc. La structure est donc construite d'après le référentiel${b.n === 4 ? ', sous la forme d’un rapport d’analyse professionnelle,' : ''} et peut différer de l'épreuve réelle.</p>` : ''}${l.filter(s => s.b === b.n).map(s => { const e = etat(s); return `<div class="sujet"><div>${pill(s.niv)}<h3>${esc(s.t)}</h3><p>${s.sect}. ${s.op}.</p>${s.ver ? `<p class="etat">${dense(s)}</p>` : ''}<p class="etat">${s.diff}</p>${e ? `<p class="etat"><b>${e}</b></p>` : ''}</div><div class="row"><a class="btn go" href="#sujet-${s.id}">Composer</a></div></div>`; }).join('')}`).join('')}`; };
 
 V.sujet = s => {
   const c = lus(s.id);
   if (c.etat === 'vide') return `<div style="max-width:760px;padding-top:32px"><h1>${esc(s.t)}</h1><p class="lead">${pill(s.niv)} Bloc ${s.b}. ${s.op}. ${s.b === 1 ? 'Étude de cas' : s.b === 4 ? 'Rapport d’analyse professionnelle' : 'Cas pratique'}, 4 heures.</p><p><b>${NIVEAUX[s.niv].t}.</b> ${s.ver ? '' : NIVEAUX[s.niv].d + ' '}${s.diff}</p>${s.ver ? `<p>${dense(s)}</p>` : ''}${s.ctx}
-  <h2>Avant de commencer</h2><ul><li>Vos réponses sont enregistrées au fur et à mesure dans ce navigateur, sur cet appareil.</li><li>Le chronomètre peut être mis en pause : le sujet peut se faire partie par partie.</li><li>Vous vous attribuez les points du corrigé à la fin : la note sur 20 en découle.</li><li>Comptez 15 minutes de lecture et 5 minutes de relecture.</li></ul>
+  <h2>Avant de commencer</h2><ul><li><b>Rien n'est enregistré.</b> Si vous quittez l'épreuve, fermez ou actualisez la page, votre copie est effacée et l'épreuve repart de zéro.</li><li>Pour garder votre travail, utilisez « Copier ma copie » avant de partir.</li><li>Le chronomètre peut être mis en pause, sans quitter la page.</li><li>Vous vous attribuez les points du corrigé à la fin : la note sur 20 en découle.</li><li>Comptez 15 minutes de lecture et 5 minutes de relecture.</li></ul>
   <div class="row"><button class="go" data-a="debut">Commencer l'épreuve</button><button data-a="rendre">Lire le corrigé sans composer</button><button data-a="imprimer">Imprimer le sujet</button><a class="btn" href="#qcm">Faire plutôt un QCM</a></div></div>`;
   let n = 0;
   return `<h1 style="padding-top:22px;font-size:1.7rem">${esc(s.t)}</h1><div class="barre"><span class="chrono" id="chrono" role="timer" aria-label="Temps restant"></span><button data-a="pause" id="pause"></button><button class="voir-docs" data-a="docs">Documents</button>
@@ -112,7 +107,9 @@ V.sujet = s => {
 const papier = s => `<article class="papier"><p class="cen"><b>BLOC ${s.b} : ${BLOCS[s.b - 1].t.toUpperCase()}</b></p><p class="cen">Durée : 4 heures</p><p class="cen"><b>${s.b === 4 ? 'SUJET : RAPPORT D’ANALYSE' : s.b === 1 ? 'SUJET : ÉTUDE DE CAS' : 'SUJET : CAS PRATIQUE INDIVIDUEL'}</b></p><p class="cen">${esc(s.t)}</p>${s.ctx}
 ${s.parts.map((p, i) => `<h2>PARTIE ${i + 1} : ${p.t}</h2>${p.intro ? `<p>${p.intro}</p>` : ''}${p.qs.map((q, k) => `<div class="qp">${p.qs.length > 1 && !s.blanc ? `<b>Question ${k + 1}.</b> ` : ''}${q.q}</div>`).join('')}`).join('')}
 <h2 class="cen">DOCUMENTS</h2>${s.docs.map((d, i) => `<section><h3>${s.blanc ? '' : `Document ${i + 1} : `}${d[0]}</h3>${d[1]}</section>`).join('')}</article>`;
-window.PAPIER = l => { $('#imp').innerHTML = l.map(papier).join('').replace(/ ([;:?!»€%])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (?=\d{3})/g, '$1\u00a0'); document.body.classList.add('imprime'); };
+const corrige = s => `<article class="papier corr"><p class="cen"><b>BLOC ${s.b} : ${BLOCS[s.b - 1].t.toUpperCase()}</b></p><p class="cen"><b>PROPOSITION DE CORRIGÉ</b></p><p class="cen">${esc(s.t)}</p>${s.mat ? `<p><b>Matières :</b> ${s.mat.join(', ').toLowerCase()}.</p>` : ''}<p><i>Corrigé non officiel : une autre analyse bien justifiée peut être acceptée. Faites valider les points délicats par vos enseignants.</i></p>
+${s.parts.map((p, i) => `<h2>PARTIE ${i + 1} : ${p.t}</h2>${p.qs.map((q, k) => `<div class="qp enonce">${p.qs.length > 1 && !s.blanc ? `<b>Question ${k + 1}.</b> ` : ''}${q.q} <i>(${q.m} min)</i></div>${q.k.map(x => { const [a, b] = x.split(' | '); return `<p class="pt"><b>${a}.</b> ${b}</p>`; }).join('')}${q.mod ? `<h4>Exemple de rédaction</h4><div class="modele">${q.mod}</div>` : ''}${q.lib ? `<h4>Exemples de clauses</h4>${q.lib.map(l => { const m = CLAUSES.find(y => y.id === l); return `<div class="modele"><p><b>${m.t}</b></p>${m.x}</div>`; }).join('')}` : ''}`).join('')}`).join('')}</article>`;
+window.PAPIER = (l, c) => { $('#imp').innerHTML = l.map(c ? corrige : papier).join('').replace(/ ([;:?!»€%])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (?=\d{3})/g, '$1\u00a0'); document.body.classList.add('imprime'); };
 V.corrige = s => {
   const c = lus(s.id), vide = !qs(s).some(q => mots(c.r[q.id] || ''));
   return `<h1>Correction : ${esc(s.t)}</h1><p class="lead">${vide ? 'Vous lisez le corrigé sans avoir composé.' : `Copie rendue en ${hms(c.sec)}. Cochez chaque point <b>réellement présent</b> dans votre réponse, règle et application comprises.`} Ce corrigé est une proposition : une autre analyse bien justifiée peut être acceptée.</p>
@@ -120,7 +117,7 @@ V.corrige = s => {
   ${s.parts.map((p, i) => `<h2>Partie ${i + 1}. ${p.t}</h2>${p.intro ? `<p>${p.intro}</p>` : ''}${p.qs.map((q, k) => `<section class="q"><div>${p.qs.length > 1 && !s.blanc ? `<b>Question ${k + 1}.</b> ` : ''}${q.q}</div>${vide ? '' : `<h4>Votre réponse</h4><div class="rep" tabindex="0">${esc(c.r[q.id] || '') || '<span class="mut">Pas de réponse.</span>'}</div>`}
   <h4>Points attendus</h4>${q.k.map((x, j) => { const [a, b] = x.split(' | '); return `<label class="crit"><input type="checkbox" data-ok="${q.id}.${j}" ${c.ok[q.id + '.' + j] ? 'checked' : ''}><span><b>${a}</b><span>${b}</span></span></label>`; }).join('')}
   ${q.mod ? `<h4>Exemple de rédaction</h4><div class="mod"><p>${q.mod}</p></div>` : ''}${q.lib ? `<h4>Exemples de clauses</h4>${q.lib.map(l => { const m = CLAUSES.find(y => y.id === l); return `<details><summary>${m.t}</summary><div>${m.x}</div></details>`; }).join('')}` : ''}</section>`).join('')}`).join('')}
-  <h2>Votre note</h2><div class="bilan" id="note"></div><div class="row"><button class="go" data-a="evaluer">Enregistrer mon évaluation</button><button data-a="copier">Copier ma copie</button><button data-a="reset">Recommencer ce sujet</button></div><div id="dlg"></div>`;
+  <h2>Votre note</h2><div class="bilan" id="note"></div><div class="row"><button class="go" data-a="evaluer">Valider mon évaluation</button><button data-a="copier">Copier ma copie</button><button data-a="imprimercorrige">Imprimer le corrigé</button><button data-a="reset">Recommencer ce sujet</button></div><div id="dlg"></div>`;
 };
 V.methode = () => `<h1>Méthode</h1>${METHODE.map(([t, x]) => `<h2>${t}</h2><div style="max-width:76ch">${x}</div>`).join('')}
 <h2>Répartition du temps</h2>${[1, 2, 3, 4].map(b => { const s = SUJETS.find(s => s.b === b); return `<div class="fiche"><h3>Bloc ${b}</h3><dl><dt>15 min</dt><dd>Lecture et plan</dd>${s.parts.map((p, i) => `<dt>${p.qs.reduce((a, q) => a + q.m, 0)} min</dt><dd>Partie ${i + 1} : ${p.t}</dd>`).join('')}<dt>5 min</dt><dd>Relecture</dd></dl></div><br>`; }).join('')}`;
@@ -130,9 +127,8 @@ V.fiches = () => `<h1>Fiches</h1><p class="lead">Les règles qui reviennent dans
 V.cartes = () => {
   const l = dues(), i = l[0];
   const f = `<div class="tabs" role="group" aria-label="Bloc">${[[0, 'Tout'], [1, 'Bloc 1'], [2, 'Bloc 2'], [3, 'Bloc 3'], [4, 'Bloc 4']].map(([v, t]) => `<button data-f="${v}" aria-pressed="${filtre === v}">${t}</button>`).join('')}</div>`;
-  if (i === undefined) { const p = Math.min(...CARTES.map((c, k) => [c, k]).filter(([c]) => !filtre || c[0] === filtre).map(([, k]) => S.cartes[k].d)) - jour();
-    return `<h1>Cartes</h1>${f}<div class="carte"><p class="qq">Rien à réviser aujourd'hui.</p><p class="rr">Prochaines cartes dans ${p} jour${p > 1 ? 's' : ''}.</p></div>`; }
-  return `<h1>Cartes</h1><p class="lead">Une carte sue revient plus tard (1, 3, 7 puis 14 jours) ; une carte ratée revient dans la séance.</p>${f}<p class="mut">${l.length} à réviser</p>
+  if (i === undefined) return `<h1>Cartes</h1>${f}<div class="carte"><p class="qq">Séance terminée.</p><p class="rr">Vous savez toutes les cartes de cette sélection.</p></div><div class="row"><button class="go" data-a="cartes">Recommencer la séance</button></div>`;
+  return `<h1>Cartes</h1><p class="lead">Une carte sue sort de la séance ; une carte ratée revient à la fin. Chaque visite de cette page commence une nouvelle séance.</p>${f}<p class="mut">${l.length} à réviser</p>
   <div class="carte${vu ? ' tourne' : ''}"><p class="qq">${CARTES[i][1]}</p>${vu ? `<p class="rr">${CARTES[i][2]}</p>` : ''}</div>
   <div class="row">${vu ? `<button class="go" data-c="1">Je savais</button><button data-c="0">À revoir</button>` : `<button class="go" data-a="voir">Voir la réponse</button>`}</div>`;
 };
@@ -148,10 +144,9 @@ const cas = id => QCM.find(c => c.id === id);
 const items = r => r.cas.flatMap(id => cas(id).qs.map((q, i) => ({ c: cas(id), q, i })));
 const sol = q => q[2].map((_, i) => i).slice(0, q[0] === 'O' ? undefined : q[4] || 1);
 const juste = (q, a) => { const s = sol(q); return q[0] === 'O' ? s.every((x, i) => a[i] === x) : a.length === s.length && s.every(x => a.includes(x)); };
-function lancerQcm(cle, l) { S.run = { cle, cas: l.map(c => c.id), i: 0, rep: [], sel: [], ok: false, mel: l.flatMap(c => c.qs.map(q => { let m = melange(q[2].map((_, i) => i)); if (q[0] === 'O' && m.every((x, i) => x === i)) m.push(m.shift()); return m; })) }; sauver(); location.hash = 'qcm-serie'; }
+function lancerQcm(cle, l) { S.run = { cle, cas: l.map(c => c.id), i: 0, rep: [], sel: [], ok: false, mel: l.flatMap(c => c.qs.map(q => { let m = melange(q[2].map((_, i) => i)); if (q[0] === 'O' && m.every((x, i) => x === i)) m.push(m.shift()); return m; })) }; location.hash = 'qcm-serie'; }
 const titreSerie = k => k.endsWith('x') ? `Bloc ${k[1]}, cas au hasard` : `Bloc ${k[1]}, ${NIVEAUX[k[3]].t.toLowerCase()}`;
 V.qcm = () => `<h1>QCM</h1><p class="lead">Des cas courts, traités dans l'ordre du raisonnement : qualifier, poser le problème, trouver la règle, appliquer, conclure, décider. La correction s'affiche après chaque réponse, la note à la fin.</p>
-${S.run && S.run.rep.length < items(S.run).length ? `<div class="dlg"><p><b>Série en cours :</b> ${titreSerie(S.run.cle)}, question ${S.run.rep.length + 1} sur ${items(S.run).length}.</p><a class="btn go" href="#qcm-serie">Reprendre</a></div>` : ''}
 ${BLOCS.map(b => `<h2>Bloc ${b.n} : ${b.t.toLowerCase()}</h2>${[1, 2, 3].map(n => { const l = QCM.filter(c => c.b === b.n && c.niv === n), h = S.notes[`b${b.n}n${n}`]; return `<div class="sujet"><div>${pill(n)}<h3>${l.map(c => c.t).join(' ; ')}</h3><p class="etat">${l.reduce((a, c) => a + c.qs.length, 0)} questions. ${h ? `Dernière note : <b>${n20(h[h.length - 1].n)}</b>, meilleure : ${n20(Math.max(...h.map(x => x.n)))}` : 'Pas encore faite'}</p></div><button data-serie="b${b.n}n${n}">${h ? 'Refaire' : 'Commencer'}</button></div>`; }).join('')}<div class="row"><button data-serie="b${b.n}x">Deux cas au hasard, tous niveaux</button></div>`).join('')}`;
 V.serie = () => {
   const r = S.run; if (!r) return V.qcm();
@@ -180,11 +175,18 @@ function fin(r, l) {
 
 /* --- rendu --- */
 let cur = {};
+/* Du travail serait perdu en partant : une réponse écrite, pas encore évaluée. */
+const enjeu = () => !!cur.s && !lus(cur.s.id).fini && qs(cur.s).some(q => mots(lus(cur.s.id).r[q.id] || ''));
 function rendre() {
   const h = decodeURIComponent(location.hash.slice(1)) || 'accueil';
   if (/^partie\d$/.test(h) || h === 'vue') return;
   const m = h.match(/^(sujet|corrige)-(.+)$/), s = m && sujet(m[2]);
+  if (cur.s && cur.s !== s) {
+    if (enjeu() && !confirm('Quitter ce sujet ? Votre copie sera effacée : rien n’est enregistré.')) return history.replaceState(null, '', `#${cur.v}-${cur.s.id}`);
+    S.copies = {};
+  }
   arreter();
+  if (h !== 'qcm-serie') S.run = null; if (h !== 'cartes') { S.sues = []; ratees = []; } if (h !== 'clauses') S.clauses = {};
   cur = s ? { v: m[1], s } : { v: h === 'qcm-serie' ? 'serie' : V[h] && !['sujet', 'corrige', 'serie'].includes(h) ? h : 'accueil' };
   if (cur.v !== 'cartes') vu = false;
   dessiner(); scrollTo({ top: 0, behavior: 'instant' });
@@ -203,7 +205,7 @@ function dessiner() {
 /* --- scène 3D : ce que chaque page y montre --- */
 const legende = () => { const v = S.run.rep.filter(Boolean).length, f = S.run.rep.length - v; return `<p class="leg"><span><i class="f"></i>À revoir : ${f}</span><span><i class="v"></i>Justes : ${v}</span></p>`; };
 function trois() {
-  const plat = S.plat || !window.SCENE; document.body.classList.toggle('plat', !!plat); $('#trois').textContent = S.plat ? 'Activer la 3D' : 'Désactiver la 3D';
+  const plat = !window.SCENE; document.body.classList.toggle('plat', plat);
   if (!window.SCENE) return; const s = cur.s, o = {};
   if (plat || document.body.dataset.page === 'epreuve') return SCENE.page(cur.v, { pause: 1 });
   if (cur.v === 'sujets') o.liste = choix(); if (cur.v === 'sujet') o.sujet = s;
@@ -212,17 +214,17 @@ function trois() {
   SCENE.page(cur.v, o);
 }
 addEventListener('scene-prete', () => trois()); addEventListener('scene-perdue', () => { window.SCENE = null; trois(); });
-addEventListener('scene-choix', e => { const { type, id } = e.detail; if (type === 'bloc') ouvrir(id); else location.hash = lien(sujet(id))[0].slice(1); });
-function ouvrir(b) { S.f = { b, n: 0 }; sauver(); location.hash = 'sujets'; }
+addEventListener('scene-choix', e => { const { type, id } = e.detail; if (type === 'bloc') ouvrir(id); else location.hash = 'sujet-' + id; });
+function ouvrir(b) { S.f = { b, n: 0 }; location.hash = 'sujets'; }
 for (const [ev, f] of [['pointerover', 1], ['pointerout', 0], ['focusin', 1], ['focusout', 0]]) addEventListener(ev, e => { const b = e.target.closest?.('[data-bl]'); if (b && window.SCENE) SCENE.appeler(f ? +b.dataset.bl : 0); });
 function doc(i) { const s = cur.s, d = s.docs[i];
   $('#doc').innerHTML = d ? `<h3>${s.blanc ? '' : `Document ${i + 1}. `}${d[0]}</h3>${d[1]}` : `<h3>Contexte professionnel</h3>${s.ctx}`;
   $$('[data-doc]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.doc === i)); $('#docs').scrollTop = 0; }
 function temps() { const c = copie(cur.s.id), r = DUREE - c.sec, e = $('#chrono'); if (!e) return;
   e.textContent = (r < 0 ? '+' : '') + hms(r); e.classList.toggle('fin', r < 900); $('#pause').textContent = tic ? 'Pause' : c.sec ? 'Reprendre' : 'Démarrer'; }
-function lancer() { if (tic) return; const c = copie(cur.s.id); let t = Date.now(), n = 0;
-  tic = setInterval(() => { const x = Date.now(); c.sec += (x - t) / 1000; t = x; temps(); if (++n % 5 === 0) sauver(); }, 1000); temps(); }
-function arreter() { clearInterval(tic); tic = null; sauver(); }
+function lancer() { if (tic) return; const c = copie(cur.s.id); let t = Date.now();
+  tic = setInterval(() => { const x = Date.now(); c.sec += (x - t) / 1000; t = x; temps(); }, 1000); temps(); }
+function arreter() { clearInterval(tic); tic = null; }
 function puces() { const c = lus(cur.s.id); $$('[data-part]').forEach(a => a.classList.toggle('fait', cur.s.parts[a.dataset.part].qs.every(q => mots(c.r[q.id] || '')))); }
 function bilan() { const s = cur.s, c = lus(s.id), r = resultat(s, c), ok = Object.values(r).every(x => 'ABC'.includes(x)), n = Object.keys(c.ok).filter(k => c.ok[k]).length;
   $('#bilan').innerHTML = `<h3>${n ? ok ? `Toutes les compétences du sujet sont au moins au niveau C` : `Compétences encore sous le niveau C : ${Object.values(r).filter(x => 'DE'.includes(x)).length}` : `Votre bilan se remplit quand vous cochez les points`}</h3>${Object.keys(r).map(k => `<div class="comp"><span>${COMP[k]}</span>${n ? badge(r[k]) : '<span class="niv">–</span>'}</div>`).join('')}`;
@@ -237,54 +239,52 @@ async function copier() { const s = cur.s, c = lus(s.id);
 addEventListener('click', e => {
   const b = e.target.closest('button,a'); if (!b) return; const d = b.dataset;
   if (b.id === 'skip') { e.preventDefault(); return $('#vue').focus(); }
-  if (d.bl) return window.SCENE && !S.plat ? SCENE.saisir(+d.bl) : ouvrir(+d.bl);
+  if (d.bl) return window.SCENE ? SCENE.saisir(+d.bl) : ouvrir(+d.bl);
   if (d.part) { e.preventDefault(); return $('#partie' + (+d.part + 1)).scrollIntoView(); }
   if (d.doc) return doc(+d.doc);
   if (d.f) { filtre = +d.f; vu = false; return dessiner(); }
-  if (d.c) { const i = dues()[0], n = d.c === '1' ? Math.min((S.cartes[i]?.n || 0) + 1, 4) : 0; 
-    if (n) S.cartes[i] = { n, d: jour() + JOURS[n] }; else { S.cartes[i] = { n: 0, d: jour() }; ratees = [...ratees.filter(x => x !== i), i]; }
-    vu = false; sauver(); dessiner(); return $('[data-a=voir]')?.focus(); }
-  if (d.fb) { S.f.b = +d.fb; if ([1, 4].includes(S.f.b)) S.f.e = 0; sauver(); dessiner(); return $(`[data-fb="${d.fb}"]`).focus(); }
-  if (d.fe) { S.f.e = +d.fe; if (S.f.e && [1, 4].includes(S.f.b)) S.f.b = 0; sauver(); dessiner(); return $(`[data-fe="${d.fe}"]`).focus(); }
-  if (d.fn) { S.f.n = +d.fn; sauver(); dessiner(); return $(`[data-fn="${d.fn}"]`).focus(); }
+  if (d.c) { const i = dues()[0];
+    if (d.c === '1') S.sues.push(i); else ratees = [...ratees.filter(x => x !== i), i];
+    vu = false; dessiner(); return $('[data-a=voir]')?.focus(); }
+  if (d.fb) { S.f.b = +d.fb; if ([1, 4].includes(S.f.b)) S.f.e = 0; dessiner(); return $(`[data-fb="${d.fb}"]`).focus(); }
+  if (d.fe) { S.f.e = +d.fe; if (S.f.e && [1, 4].includes(S.f.b)) S.f.b = 0; dessiner(); return $(`[data-fe="${d.fe}"]`).focus(); }
+  if (d.fn) { S.f.n = +d.fn; dessiner(); return $(`[data-fn="${d.fn}"]`).focus(); }
   if (d.serie) { const k = d.serie, l = QCM.filter(c => c.b === +k[1]); lancerQcm(k, k.endsWith('x') ? melange(l).slice(0, 2) : l.filter(c => c.niv === +k[3])); return cur.v === 'serie' && rendre(); }
-  if (d.o) { const r = S.run, x = +d.o, q = items(r)[r.i].q, nb = q[4] || 1; r.sel = r.sel.includes(x) ? r.sel.filter(y => y !== x) : q[0] !== 'O' && nb === 1 ? [x] : q[0] !== 'O' && r.sel.length >= nb ? r.sel : [...r.sel, x]; sauver(); dessiner(); return $(`[data-o="${x}"]`).focus({ preventScroll: true }); }
+  if (d.o) { const r = S.run, x = +d.o, q = items(r)[r.i].q, nb = q[4] || 1; r.sel = r.sel.includes(x) ? r.sel.filter(y => y !== x) : q[0] !== 'O' && nb === 1 ? [x] : q[0] !== 'O' && r.sel.length >= nb ? r.sel : [...r.sel, x]; dessiner(); return $(`[data-o="${x}"]`).focus({ preventScroll: true }); }
   const c = cur.s && d.a && copie(cur.s.id);
   switch (d.a) {
-    case 'trois': S.plat = !S.plat; sauver(); trois(); break;
-    case 'hasard': { const l = choix(), n = l.filter(s => lus(s.id).etat === 'vide'), z = melange(n.length ? n : l)[0]; if (z) location.hash = lien(z)[0].slice(1); else dire('Aucun sujet dans cette sélection'); break; }
-    case 'valider': { const r = S.run; r.ok = true; r.rep[r.i] = juste(items(r)[r.i].q, r.sel); sauver(); dessiner(); $('[data-a=suite]').focus({ preventScroll: true }); $('.exp').scrollIntoView({ block: 'nearest' }); break; }
-    case 'suite': { const r = S.run, t = items(r).length; r.i++; r.sel = []; r.ok = false; if (r.i === t) { const h = S.notes[r.cle] = S.notes[r.cle] || []; h.push({ n: 20 * r.rep.filter(Boolean).length / t, d: Date.now() }); if (h.length > 20) h.shift(); } sauver(); dessiner(); scrollTo({ top: 0, behavior: 'instant' }); $('#vue').focus({ preventScroll: true }); break; }
-    case 'versujets': S.f = { b: +d.bloc, n: 0 }; sauver(); location.hash = 'sujets'; break;
+    case 'cartes': S.sues = []; ratees = []; vu = false; dessiner(); break;
+    case 'imprimercorrige': PAPIER([cur.s], 1); print(); break;
+    case 'hasard': { const l = choix(), n = l.filter(s => !S.bilans[s.id]), z = melange(n.length ? n : l)[0]; if (z) location.hash = 'sujet-' + z.id; else dire('Aucun sujet dans cette sélection'); break; }
+    case 'valider': { const r = S.run; r.ok = true; r.rep[r.i] = juste(items(r)[r.i].q, r.sel); dessiner(); $('[data-a=suite]').focus({ preventScroll: true }); $('.exp').scrollIntoView({ block: 'nearest' }); break; }
+    case 'suite': { const r = S.run, t = items(r).length; r.i++; r.sel = []; r.ok = false; if (r.i === t) { const h = S.notes[r.cle] = S.notes[r.cle] || []; h.push({ n: 20 * r.rep.filter(Boolean).length / t, d: Date.now() }); if (h.length > 20) h.shift(); } dessiner(); scrollTo({ top: 0, behavior: 'instant' }); $('#vue').focus({ preventScroll: true }); break; }
+    case 'versujets': S.f = { b: +d.bloc, n: 0 }; location.hash = 'sujets'; break;
     case 'imprimer': PAPIER([cur.s]); print(); break;
     case 'debut': c.etat = 'cours'; dessiner(); lancer(); scrollTo({ top: 0, behavior: 'instant' }); break;
     case 'pause': tic ? arreter() : lancer(); temps(); break;
     case 'docs': { const o = $('#docs').classList.toggle('ouvert'); document.body.style.overflow = o ? 'hidden' : ''; ($(o ? '.ferme' : '.voir-docs'))?.focus(); break; }
     case 'fin': { const v = qs(cur.s).filter(q => !mots(c.r[q.id] || '')).length; demander(v ? `Il reste ${v} question${v > 1 ? 's' : ''} sans réponse. Rendre la copie quand même ?` : 'Rendre la copie et passer à la correction ?', 'rendre', 'Rendre la copie'); break; }
-    case 'rendre': arreter(); c.etat = c.etat === 'vide' ? 'vide' : 'rendu'; sauver(); location.hash = 'corrige-' + cur.s.id; break;
-    case 'evaluer': if (!Object.values(c.ok).some(Boolean)) { dire('Cochez au moins un point avant d’enregistrer'); break; } c.etat = 'evalue'; c.date = Date.now(); sauver(); location.hash = 'accueil'; dire(sauveOk ? `Note enregistrée : ${n20(note(cur.s, c))}` : 'Enregistrement impossible dans ce navigateur'); break;
+    case 'rendre': arreter(); c.etat = c.etat === 'vide' ? 'vide' : 'rendu'; location.hash = 'corrige-' + cur.s.id; break;
+    case 'evaluer': if (!Object.values(c.ok).some(Boolean)) { dire('Cochez au moins un point avant de valider'); break; } c.fini = true; S.bilans[cur.s.id] = { ok: { ...c.ok }, date: Date.now() }; dire(`Note : ${n20(note(cur.s, c))}. Elle reste visible sur l’accueil pendant cette visite.`); break;
     case 'reset': demander('Vos réponses et votre évaluation sur ce sujet seront effacées. Copiez votre copie avant si vous voulez la garder.', 'effacer', 'Effacer et recommencer'); break;
-    case 'effacer': delete S.copies[cur.s.id]; sauver(); location.hash = 'sujet-' + cur.s.id; break;
+    case 'effacer': delete S.copies[cur.s.id]; location.hash = 'sujet-' + cur.s.id; break;
     case 'non': $('#dlg').innerHTML = ''; break;
     case 'copier': copier(); break;
     case 'voir': vu = true; dessiner(); $('[data-c]')?.focus(); break;
   }
 });
 addEventListener('input', e => { const d = e.target.dataset;
-  if (d.q) { const c = copie(cur.s.id); c.r[d.q] = e.target.value; const n = mots(e.target.value); $(`[data-m="${d.q}"]`).textContent = `${n} mot${n > 1 ? 's' : ''}`; sauver(); puces(); if (!sauveOk) dire('Ce navigateur bloque l’enregistrement : copiez votre copie avant de quitter'); }
-  if (d.cl) { S.clauses[d.cl] = e.target.value; sauver(); }
-  if (d.ok) { copie(cur.s.id).ok[d.ok] = e.target.checked; sauver(); bilan(); trois(); } });
+  if (d.q) { const c = copie(cur.s.id); c.r[d.q] = e.target.value; const n = mots(e.target.value); $(`[data-m="${d.q}"]`).textContent = `${n} mot${n > 1 ? 's' : ''}`; puces(); }
+  if (d.cl) { S.clauses[d.cl] = e.target.value; }
+  if (d.ok) { copie(cur.s.id).ok[d.ok] = e.target.checked; bilan(); trois(); } });
 addEventListener('hashchange', () => { document.body.style.overflow = ''; rendre(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && $('#docs')?.classList.contains('ouvert')) $('[data-a=docs]').click(); });
-addEventListener('pagehide', sauver);
+/* Une seule trace possible du passage précédent : la page gardée en mémoire par le bouton Retour du navigateur. */
+addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+addEventListener('beforeunload', e => { if (enjeu()) e.preventDefault(); });
 setInterval(majCompteurs, 1000);
 addEventListener('visibilitychange', majCompteurs);
-/* Deux onglets ouverts : reprendre ce que l'autre vient d'enregistrer, au lieu de l'écraser. */
-addEventListener('storage', e => { if (e.key === KEY && e.newValue) try { S = Object.assign(S, JSON.parse(e.newValue)); } catch { /* valeur illisible : on garde la nôtre */ } });
-
-function start() {
-  try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || 'null') || {}); } catch { /* stockage indisponible : on part d'une copie vierge */ }
-  rendre();
-}
-start();
+/* Les versions précédentes du site enregistraient les copies : on efface ces traces. */
+try { localStorage.removeItem('prepa-ja-1'); } catch { /* stockage bloqué : rien à effacer */ }
+rendre();
 })();
