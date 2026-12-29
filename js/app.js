@@ -20,7 +20,7 @@ function reste(e) {
   return u(Math.floor(m / 1440), 'jour') + u(Math.floor(m / 60) % 24, 'heure') + u(m % 60, 'min');
 }
 const majCompteurs = () => $$('[data-cpt]').forEach(x => { const h = reste(EPREUVES[x.dataset.cpt]); if (x.dataset.v !== h) { x.dataset.v = h; x.innerHTML = h; } });
-const PAGES = [['accueil', 'Accueil'], ['sujets', 'Sujets'], ['qcm', 'QCM'], ['methode', 'Méthode'], ['clauses', 'Clauses'], ['fiches', 'Fiches'], ['cartes', 'Cartes'], ['referentiel', 'Référentiel']];
+const PAGES = [['accueil', 'Accueil'], ['sujets', 'Sujets'], ['qcm', 'QCM'], ['methode', 'Méthode'], ['clauses', 'Clauses'], ['fiches', 'Fiches'], ['cartes', 'Cartes'], ['pdf', 'PDF'], ['referentiel', 'Référentiel']];
 const NIV = { A: 'Expertise', B: 'Maîtrise', C: 'Acquis', D: 'En cours', E: 'Non acquis' };
 /* copies : épreuve ouverte ; bilans et notes : résultats de la visite, en mémoire seulement. */
 const S = { copies: {}, bilans: {}, sues: [], clauses: {}, f: { b: 0, n: 0 }, run: null, notes: {} }; let tic = null, vu = false, filtre = 0, ratees = [];
@@ -95,21 +95,35 @@ V.sujet = s => {
   const c = lus(s.id);
   if (c.etat === 'vide') return `<div style="max-width:760px;padding-top:32px"><h1>${esc(s.t)}</h1><p class="lead">${pill(s.niv)} Bloc ${s.b}. ${s.op}. ${s.b === 1 ? 'Étude de cas' : s.b === 4 ? 'Rapport d’analyse professionnelle' : 'Cas pratique'}, 4 heures.</p><p><b>${NIVEAUX[s.niv].t}.</b> ${s.ver ? '' : NIVEAUX[s.niv].d + ' '}${s.diff}</p>${s.ver ? `<p>${dense(s)}</p>` : ''}${s.ctx}
   <h2>Avant de commencer</h2><ul><li><b>Rien n'est enregistré.</b> Si vous quittez l'épreuve, fermez ou actualisez la page, votre copie est effacée et l'épreuve repart de zéro.</li><li>Pour garder votre travail, utilisez « Copier ma copie » avant de partir.</li><li>Le chronomètre peut être mis en pause, sans quitter la page.</li><li>Vous vous attribuez les points du corrigé à la fin : la note sur 20 en découle.</li><li>Comptez 15 minutes de lecture et 5 minutes de relecture.</li></ul>
-  <div class="row"><button class="go" data-a="debut">Commencer l'épreuve</button><button data-a="rendre">Lire le corrigé sans composer</button><button data-a="imprimer">Imprimer le sujet</button><a class="btn" href="#qcm">Faire plutôt un QCM</a></div></div>`;
+  <div class="row"><button class="go" data-a="debut">Commencer l'épreuve</button><button data-a="rendre">Lire le corrigé sans composer</button><button data-a="imprimer">Imprimer ou enregistrer en PDF</button><a class="btn" href="#qcm">Faire plutôt un QCM</a></div></div>`;
   let n = 0;
   return `<h1 style="padding-top:22px;font-size:1.7rem">${esc(s.t)}</h1><div class="barre"><span class="chrono" id="chrono" role="timer" aria-label="Temps restant"></span><button data-a="pause" id="pause"></button><button class="voir-docs" data-a="docs">Documents</button>
   <span class="parts">${s.parts.map((p, i) => `<a href="#partie${i + 1}" data-part="${i}" aria-label="Partie ${i + 1} : ${esc(p.t)}">${i + 1}</a>`).join('')}</span><span class="sp"></span><button class="go" data-a="fin">Rendre</button></div><div id="dlg"></div>
   <div class="epreuve"><aside class="docs" id="docs" aria-label="Contexte et documents"><button class="ferme go" data-a="docs">Revenir à ma copie</button><div class="tabs"><button data-doc="-1" aria-pressed="true">Contexte</button>${s.docs.map((d, i) => `<button data-doc="${i}" aria-pressed="false">${s.blanc ? 'Repères' : 'Document ' + (i + 1)}</button>`).join('')}</div><div id="doc"></div></aside>
   <div>${s.parts.map((p, i) => `<section id="partie${i + 1}"><div class="ptitre"><h2>Partie ${i + 1}. ${p.t}</h2><span class="temps">${p.qs.reduce((a, q) => a + q.m, 0)} min conseillées</span></div>${p.intro ? `<p>${p.intro}</p>` : ''}${p.qs.map((q, k) => `<div class="q"><div id="l${++n}">${p.qs.length > 1 && !s.blanc ? `<b>Question ${k + 1}.</b> ` : ''}${q.q}</div><textarea data-q="${q.id}" aria-labelledby="l${n}" spellcheck="true">${esc(c.r[q.id] || '')}</textarea><p class="pied"><span>${q.m} min</span><span data-m="${q.id}">${mots(c.r[q.id] || '')} mots</span></p></div>`).join('')}</section>`).join('')}
-  <div class="row"><button class="go" data-a="fin">Rendre la copie</button><button data-a="copier">Copier ma copie</button><button data-a="imprimer">Imprimer le sujet</button></div></div></div>`;
+  <div class="row"><button class="go" data-a="fin">Rendre la copie</button><button data-a="copier">Copier ma copie</button><button data-a="imprimer">Imprimer ou enregistrer en PDF</button></div></div></div>`;
 };
-/* Sujet sur papier, dans la présentation de l'épreuve. */
-const papier = s => `<article class="papier"><p class="cen"><b>BLOC ${s.b} : ${BLOCS[s.b - 1].t.toUpperCase()}</b></p><p class="cen">Durée : 4 heures</p><p class="cen"><b>${s.b === 4 ? 'SUJET : RAPPORT D’ANALYSE' : s.b === 1 ? 'SUJET : ÉTUDE DE CAS' : 'SUJET : CAS PRATIQUE INDIVIDUEL'}</b></p><p class="cen">${esc(s.t)}</p>${s.ctx}
-${s.parts.map((p, i) => `<h2>PARTIE ${i + 1} : ${p.t}</h2>${p.intro ? `<p>${p.intro}</p>` : ''}${p.qs.map((q, k) => `<div class="qp">${p.qs.length > 1 && !s.blanc ? `<b>Question ${k + 1}.</b> ` : ''}${q.q}</div>`).join('')}`).join('')}
-<h2 class="cen">DOCUMENTS</h2>${s.docs.map((d, i) => `<section><h3>${s.blanc ? '' : `Document ${i + 1} : `}${d[0]}</h3>${d[1]}</section>`).join('')}</article>`;
-const corrige = s => `<article class="papier corr"><p class="cen"><b>BLOC ${s.b} : ${BLOCS[s.b - 1].t.toUpperCase()}</b></p><p class="cen"><b>PROPOSITION DE CORRIGÉ</b></p><p class="cen">${esc(s.t)}</p>${s.mat ? `<p><b>Matières :</b> ${s.mat.join(', ').toLowerCase()}.</p>` : ''}<p><i>Corrigé non officiel : une autre analyse bien justifiée peut être acceptée. Faites valider les points délicats par vos enseignants.</i></p>
-${s.parts.map((p, i) => `<h2>PARTIE ${i + 1} : ${p.t}</h2>${p.qs.map((q, k) => `<div class="qp enonce">${p.qs.length > 1 && !s.blanc ? `<b>Question ${k + 1}.</b> ` : ''}${q.q} <i>(${q.m} min)</i></div>${q.k.map(x => { const [a, b] = x.split(' | '); return `<p class="pt"><b>${a}.</b> ${b}</p>`; }).join('')}${q.mod ? `<h4>Exemple de rédaction</h4><div class="modele">${q.mod}</div>` : ''}${q.lib ? `<h4>Exemples de clauses</h4>${q.lib.map(l => { const m = CLAUSES.find(y => y.id === l); return `<div class="modele"><p><b>${m.t}</b></p>${m.x}</div>`; }).join('')}` : ''}`).join('')}`).join('')}</article>`;
-window.PAPIER = (l, c) => { $('#imp').innerHTML = l.map(c ? corrige : papier).join('').replace(/ ([;:?!»€%])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (?=\d{3})/g, '$1\u00a0'); document.body.classList.add('imprime'); };
+/* Sujets et corrigés sur papier : même présentation pour l'impression et pour les PDF de la page « PDF ». */
+const typo = h => h.replace(/ ([;:?!»€%])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (?=\d{3})/g, '$1\u00a0');
+const tete = (s, c) => `<header class="tete"><span class="num"><small>Bloc</small>${s.b}</span><div><p>${BLOCS[s.b - 1].t}</p><h1>${esc(s.t)}</h1></div></header>
+<ul class="cle"><li><b>${c ? 'Proposition de corrigé' : s.b === 4 ? 'Rapport d’analyse' : s.b === 1 ? 'Étude de cas' : 'Cas pratique individuel'}</b></li><li>Durée : 4 heures</li><li>${s.parts.length} parties</li>${s.blanc ? '' : `<li>${s.docs.length} document${s.docs.length > 1 ? 's' : ''}</li>`}</ul>`;
+const ptit = (p, i) => `<h2 class="pt"><span>Partie ${i + 1}</span>${p.t}</h2>`;
+const enonce = (s, p, q, k) => `${p.qs.length > 1 && !s.blanc ? `<b class="qn">Question ${k + 1}.</b> ` : ''}${q.q}`;
+const papier = s => `<article class="papier b-${s.b}" id="p-${s.id}">${tete(s)}<section class="ctx">${s.ctx}</section>
+${s.parts.map((p, i) => ptit(p, i) + (p.intro ? `<p>${p.intro}</p>` : '') + p.qs.map((q, k) => `<div class="qp">${enonce(s, p, q, k)}</div>`).join('')).join('')}
+<h2 class="pt docu"><span>${s.blanc ? 'Repères' : 'Documents'}</span></h2>${s.docs.map((d, i) => `<section class="dc"><h3>${s.blanc ? '' : `<span>Document ${i + 1}</span>`}${d[0]}</h3>${d[1]}</section>`).join('')}</article>`;
+const point = x => { const [a, b] = x.split(' | '); return `<div class="cr"><i></i><b>${a}</b><span>${b}</span></div>`; };
+const corrige = s => `<article class="papier b-${s.b}" id="p-${s.id}">${tete(s, 1)}${s.mat ? `<p><b>Matières :</b> ${s.mat.join(', ').toLowerCase()}.</p>` : ''}<p class="avis">Corrigé non officiel : une autre analyse bien justifiée peut être acceptée. Faites valider les points délicats par vos enseignants. Cochez les cases des points présents dans votre copie.</p>
+${s.syl && [2, 3].includes(s.b) ? `<h2 class="pt"><span>À retenir</span>Le raisonnement clé du sujet</h2><div class="sansc">${etapes(s.syl).map(point).join('')}</div>` : ''}
+${s.parts.map((p, i) => ptit(p, i) + p.qs.map((q, k) => `<div class="qp enonce">${enonce(s, p, q, k)} <em>${q.m} min</em></div>${q.k.map(point).join('')}${q.mod ? `<h4>Exemple de rédaction</h4><div class="modele">${q.mod}</div>` : ''}${q.lib ? `<h4>Exemples de clauses</h4>${q.lib.map(l => { const m = CLAUSES.find(y => y.id === l); return `<div class="modele"><h5>${m.t}</h5>${m.x}</div>`; }).join('')}` : ''}`).join('')).join('')}</article>`;
+/* Couverture des recueils : un livre par sujet, comme sur l'étagère du site. */
+const couverture = (l, c, t) => `<section class="couv b-${l[0].b}"><p class="site">Prépa Certif Esam</p><h1>${t}</h1><p class="sous">${c ? 'Corrigés' : 'Sujets'}</p><p class="bl">Bloc ${l[0].b} : ${BLOCS[l[0].b - 1].t.toLowerCase()}</p>
+<div class="rayon">${l.map((s, i) => { const m = s.t.match(/^(.*?) : (.*)$/); return `<a href="#p-${s.id}" style="height:${[118, 126, 121, 130][i % 4]}mm"><span>${m[2]}</span><b>${s.ver || s.t.match(/\d+/)[0]}</b></a>`; }).join('')}</div><p class="bas">${c ? 'Propositions de corrigé, à faire valider par vos enseignants.' : 'Quatre heures par sujet. Touchez un livre pour ouvrir le sujet.'}<br>Entraînement non officiel au titre RNCP40682, faits et sociétés fictifs.</p></section>`;
+window.PAPIER = (l, c, t) => { $('#imp').innerHTML = (t ? couverture(l, c, t) : '') + typo(l.map(c ? corrige : papier).join('')); document.body.classList.add('imprime'); };
+const imprimer = c => { const t = document.title; PAPIER([cur.s], c); document.title = `${cur.s.t.replace(' :', ',')}${c ? ', corrigé' : ''}`; addEventListener('afterprint', () => { document.title = t; }, { once: true }); print(); };
+V.pdf = () => `<h1>PDF à télécharger</h1><p class="lead">Les épreuves complètes des blocs 2 et 3, réunies en recueils. Chaque recueil s'ouvre sur une étagère : touchez un livre pour aller au sujet.</p>
+${[2, 3].map(b => `<h2>Bloc ${b} : ${BLOCS[b - 1].t.toLowerCase()}</h2>${[['examens-blancs', 'Six examens blancs complets', 'La configuration de l’épreuve de l’école.'], ['versions', 'Huit versions, de la moins dense à la plus dense', 'Plusieurs matières par sujet et une question transversale de raisonnement.']].map(([k, t, x]) => `<div class="sujet"><div><h3>${t}</h3><p>${x}</p></div><div class="row"><a class="btn go" href="pdf/bloc-${b}-${k}-sujets.pdf" download>Télécharger les sujets</a><a class="btn" href="pdf/bloc-${b}-${k}-corriges.pdf" download>Télécharger les corrigés</a></div></div>`).join('')}`).join('')}
+<h2>Un seul sujet</h2><p>Sur la page de chaque sujet des quatre blocs, le bouton « Imprimer ou enregistrer en PDF » donne la même présentation. Dans la fenêtre d'impression, choisissez « Enregistrer au format PDF ».</p>`;
 V.corrige = s => {
   const c = lus(s.id), vide = !qs(s).some(q => mots(c.r[q.id] || ''));
   return `<h1>Correction : ${esc(s.t)}</h1><p class="lead">${vide ? 'Vous lisez le corrigé sans avoir composé.' : `Copie rendue en ${hms(c.sec)}. Cochez chaque point <b>réellement présent</b> dans votre réponse, règle et application comprises.`} Ce corrigé est une proposition : une autre analyse bien justifiée peut être acceptée.</p>
@@ -117,7 +131,7 @@ V.corrige = s => {
   ${s.parts.map((p, i) => `<h2>Partie ${i + 1}. ${p.t}</h2>${p.intro ? `<p>${p.intro}</p>` : ''}${p.qs.map((q, k) => `<section class="q"><div>${p.qs.length > 1 && !s.blanc ? `<b>Question ${k + 1}.</b> ` : ''}${q.q}</div>${vide ? '' : `<h4>Votre réponse</h4><div class="rep" tabindex="0">${esc(c.r[q.id] || '') || '<span class="mut">Pas de réponse.</span>'}</div>`}
   <h4>Points attendus</h4>${q.k.map((x, j) => { const [a, b] = x.split(' | '); return `<label class="crit"><input type="checkbox" data-ok="${q.id}.${j}" ${c.ok[q.id + '.' + j] ? 'checked' : ''}><span><b>${a}</b><span>${b}</span></span></label>`; }).join('')}
   ${q.mod ? `<h4>Exemple de rédaction</h4><div class="mod"><p>${q.mod}</p></div>` : ''}${q.lib ? `<h4>Exemples de clauses</h4>${q.lib.map(l => { const m = CLAUSES.find(y => y.id === l); return `<details><summary>${m.t}</summary><div>${m.x}</div></details>`; }).join('')}` : ''}</section>`).join('')}`).join('')}
-  <h2>Votre note</h2><div class="bilan" id="note"></div><div class="row"><button class="go" data-a="evaluer">Valider mon évaluation</button><button data-a="copier">Copier ma copie</button><button data-a="imprimercorrige">Imprimer le corrigé</button><button data-a="reset">Recommencer ce sujet</button></div><div id="dlg"></div>`;
+  <h2>Votre note</h2><div class="bilan" id="note"></div><div class="row"><button class="go" data-a="evaluer">Valider mon évaluation</button><button data-a="copier">Copier ma copie</button><button data-a="imprimercorrige">Imprimer ou enregistrer le corrigé en PDF</button><button data-a="reset">Recommencer ce sujet</button></div><div id="dlg"></div>`;
 };
 V.methode = () => `<h1>Méthode</h1>${METHODE.map(([t, x]) => `<h2>${t}</h2><div style="max-width:76ch">${x}</div>`).join('')}
 <h2>Répartition du temps</h2>${[1, 2, 3, 4].map(b => { const s = SUJETS.find(s => s.b === b); return `<div class="fiche"><h3>Bloc ${b}</h3><dl><dt>15 min</dt><dd>Lecture et plan</dd>${s.parts.map((p, i) => `<dt>${p.qs.reduce((a, q) => a + q.m, 0)} min</dt><dd>Partie ${i + 1} : ${p.t}</dd>`).join('')}<dt>5 min</dt><dd>Relecture</dd></dl></div><br>`; }).join('')}`;
@@ -211,7 +225,7 @@ function trois() {
   if (cur.v === 'sujets') o.liste = choix(); if (cur.v === 'sujet') o.sujet = s;
   if (cur.v === 'serie' && S.run) { o.vrai = S.run.rep.filter(Boolean).length; o.faux = S.run.rep.length - o.vrai; o.penche = Math.max(-.3, Math.min(.3, (o.vrai - o.faux) * .06)); }
   if (cur.v === 'corrige' && Object.values(lus(s.id).ok).some(Boolean)) o.penche = (note(s, lus(s.id)) / 20 - .5) * .56;
-  SCENE.page(cur.v, o);
+  SCENE.page(cur.v === 'pdf' ? 'fiches' : cur.v, o);
 }
 addEventListener('scene-prete', () => trois()); addEventListener('scene-perdue', () => { window.SCENE = null; trois(); });
 addEventListener('scene-choix', e => { const { type, id } = e.detail; if (type === 'bloc') ouvrir(id); else location.hash = 'sujet-' + id; });
@@ -254,12 +268,12 @@ addEventListener('click', e => {
   const c = cur.s && d.a && copie(cur.s.id);
   switch (d.a) {
     case 'cartes': S.sues = []; ratees = []; vu = false; dessiner(); break;
-    case 'imprimercorrige': PAPIER([cur.s], 1); print(); break;
+    case 'imprimercorrige': imprimer(1); break;
     case 'hasard': { const l = choix(), n = l.filter(s => !S.bilans[s.id]), z = melange(n.length ? n : l)[0]; if (z) location.hash = 'sujet-' + z.id; else dire('Aucun sujet dans cette sélection'); break; }
     case 'valider': { const r = S.run; r.ok = true; r.rep[r.i] = juste(items(r)[r.i].q, r.sel); dessiner(); $('[data-a=suite]').focus({ preventScroll: true }); $('.exp').scrollIntoView({ block: 'nearest' }); break; }
     case 'suite': { const r = S.run, t = items(r).length; r.i++; r.sel = []; r.ok = false; if (r.i === t) { const h = S.notes[r.cle] = S.notes[r.cle] || []; h.push({ n: 20 * r.rep.filter(Boolean).length / t, d: Date.now() }); if (h.length > 20) h.shift(); } dessiner(); scrollTo({ top: 0, behavior: 'instant' }); $('#vue').focus({ preventScroll: true }); break; }
     case 'versujets': S.f = { b: +d.bloc, n: 0 }; location.hash = 'sujets'; break;
-    case 'imprimer': PAPIER([cur.s]); print(); break;
+    case 'imprimer': imprimer(); break;
     case 'debut': c.etat = 'cours'; dessiner(); lancer(); scrollTo({ top: 0, behavior: 'instant' }); break;
     case 'pause': tic ? arreter() : lancer(); temps(); break;
     case 'docs': { const o = $('#docs').classList.toggle('ouvert'); document.body.style.overflow = o ? 'hidden' : ''; ($(o ? '.ferme' : '.voir-docs'))?.focus(); break; }

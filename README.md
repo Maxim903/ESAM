@@ -1,4 +1,4 @@
-# Prépa juriste d'affaires
+# Prépa Certif Esam
 
 Site d'entraînement au titre RNCP40682 : 68 sujets (10 à 24 par bloc, dont, pour chacun des blocs 2 et 3, 6 examens blancs complets et 8 versions de l'épreuve classées de la moins dense à la plus dense), trois niveaux de complexité, QCM, corrigés et notes sur 20.
 Site statique, sans installation ni compilation : ouvrir `index.html`.
@@ -16,6 +16,7 @@ Site statique, sans installation ni compilation : ouvrir `index.html`.
 - `data/qcm.js` : QCM par cas ; les bonnes réponses sont écrites en premier et mélangées à l'affichage
 - `data/ressources.js` : méthode, clauses, fiches, cartes, nouveautés
 - `js/app.js`, `css/style.css` : fonctionnement et apparence
+- `pdf/` : recueils à télécharger, produits par `node src/pdf.js` (avec Playwright) ; à relancer après toute modification d'un sujet, d'un corrigé ou de la mise en page
 - `src/scene.js` : la bibliothèque en 3D ; `js/scene.js` est sa version prête à servir, avec three.js (licence MIT) incluse
 
 Le site reste utilisable sans la 3D : repli automatique si l'appareil ne la gère pas.
