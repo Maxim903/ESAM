@@ -305,6 +305,7 @@ addEventListener('visibilitychange', majCompteurs);
 try { localStorage.removeItem('prepa-ja-1'); } catch { /* stockage bloqué : rien à effacer */ }
 if (location.protocol === 'https:') {
   window.va = window.va || ((...a) => (window.vaq = window.vaq || []).push(a));
+  va('beforeSend', e => ({ ...e, url: e.url.split('#')[0] })); /* l'ancre contient le nom du sujet : elle ne part pas */
   const x = document.createElement('script'); x.src = '/_vercel/insights/script.js'; x.defer = true; x.dataset.disableAutoTrack = '1'; document.head.append(x);
 }
 rendre();
