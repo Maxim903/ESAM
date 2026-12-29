@@ -73,17 +73,18 @@ V.accueil = () => {
   const encours = SUJETS.find(s => lus(s.id).etat === 'cours') || SUJETS.find(s => lus(s.id).etat === 'rendu');
   const next = encours || SUJETS.find(s => s.b === bloc && lus(s.id).etat === 'vide') || SUJETS.find(s => lus(s.id).etat === 'vide') || SUJETS[0];
   const [h, a] = lien(next), n = dues().length;
-  return `<section class="hero"><div><h1>Choisissez un sujet, un niveau, et raisonnez.</h1>
-  <p class="lead">Quarante sujets sur les quatre blocs du titre RNCP40682, en trois niveaux de complexité. Pas le temps de rédiger ? Les QCM font travailler le même raisonnement.</p>
-  <div class="row"><a class="btn jaune" href="${h}">${a} : ${esc(next.t.replace('Épreuve blanche ESAM : ', ''))}</a><a class="btn ghost" href="#qcm">Faire un QCM</a>${n ? `<a class="btn ghost" href="#cartes">Réviser ${n} carte${n > 1 ? 's' : ''}</a>` : ''}</div></div>
-  <div class="ech"><h2>Prochaines échéances</h2>${EPREUVES.map((e, i) => `<div class="ec e${i + 1}${e.h ? '' : ' court'}"><h3>${e.t}</h3><p>${e.l}</p><div class="cpt" role="timer" aria-label="Temps restant, ${e.t}" data-cpt="${i}"></div></div>`).join('')}</div></section>
+  return `<section class="hall"><div class="dire"><h1>Entrez dans la bibliothèque du juriste d'affaires.</h1>
+  <p>Quarante sujets d'examen et 133 questions de QCM pour préparer le titre RNCP40682. Saisissez un code pour ouvrir son bloc.</p>
+  <div class="row"><a class="btn jaune" href="${h}">${a} : ${esc(next.t.replace('Épreuve blanche ESAM : ', ''))}</a><a class="btn ghost" href="#qcm">Faire un QCM</a>${n ? `<a class="btn ghost" href="#cartes">Réviser ${n} carte${n > 1 ? 's' : ''}</a>` : ''}</div>
+  <div class="codes" role="group" aria-label="Ouvrir un bloc">${BLOCS.map(b => `<button class="b${b.n}" data-bl="${b.n}">Bloc ${b.n}</button>`).join('')}</div></div><div class="fen"></div></section>
+  <div class="feuille"><div class="ech"><h2>Prochaines échéances</h2>${EPREUVES.map((e, i) => `<div class="ec e${i + 1}"><h3>${e.t}</h3><p>${e.l}</p><div class="cpt" role="timer" aria-label="Temps restant, ${e.t}" data-cpt="${i}"></div></div>`).join('')}</div>
   <h2>Où vous en êtes</h2><p class="mut">Dernière auto-évaluation. Un bloc est validé quand toutes ses compétences atteignent au moins C.</p>
   <div>${BLOCS.map(b => { const k = Object.keys(COMP).filter(k => k[1] == b.n), ok = k.filter(x => 'ABC'.includes(dernier(x) || '-')).length;
     const no = SUJETS.filter(s => s.b === b.n && lus(s.id).etat === 'evalue').map(s => note(s, lus(s.id))), qn = Object.entries(S.notes).filter(([x]) => x[1] == b.n).map(([, l]) => l[l.length - 1].n);
     const moy = l => l.length ? n20(l.reduce((a, x) => a + x, 0) / l.length) : 'pas encore';
     return `<details><summary>Bloc ${b.n} : ${ok} compétence${ok > 1 ? 's' : ''} sur ${k.length} acquise${ok > 1 ? 's' : ''}</summary><div><p>Moyenne des sujets : <b>${moy(no)}</b>. Moyenne des QCM : <b>${moy(qn)}</b>.</p>${k.map(x => `<div class="comp"><span>${COMP[x]}</span>${badge(dernier(x))}</div>`).join('')}</div></details>`; }).join('')}</div>
   <h2>Ce qui a changé récemment</h2><p class="mut">Des cours plus anciens peuvent donner l'état antérieur du droit.</p>
-  <dl class="news">${NOUVEAU.map(([t, x]) => `<dt>${t}</dt><dd>${x}</dd>`).join('')}</dl>`;
+  <dl class="news">${NOUVEAU.map(([t, x]) => `<dt>${t}</dt><dd>${x}</dd>`).join('')}</dl></div>`;
 };
 const choix = () => SUJETS.filter(s => (!S.f.b || s.b === S.f.b) && (!S.f.n || s.niv === S.f.n)).sort((a, b) => a.b - b.b || a.niv - b.niv);
 V.sujets = () => { const l = choix();
@@ -125,7 +126,7 @@ V.cartes = () => {
   if (i === undefined) { const p = Math.min(...CARTES.map((c, k) => [c, k]).filter(([c]) => !filtre || c[0] === filtre).map(([, k]) => S.cartes[k].d)) - jour();
     return `<h1>Cartes</h1>${f}<div class="carte"><p class="qq">Rien à réviser aujourd'hui.</p><p class="rr">Prochaines cartes dans ${p} jour${p > 1 ? 's' : ''}.</p></div>`; }
   return `<h1>Cartes</h1><p class="lead">Une carte sue revient plus tard (1, 3, 7 puis 14 jours) ; une carte ratée revient dans la séance.</p>${f}<p class="mut">${l.length} à réviser</p>
-  <div class="carte"><p class="qq">${CARTES[i][1]}</p>${vu ? `<p class="rr">${CARTES[i][2]}</p>` : ''}</div>
+  <div class="carte${vu ? ' tourne' : ''}"><p class="qq">${CARTES[i][1]}</p>${vu ? `<p class="rr">${CARTES[i][2]}</p>` : ''}</div>
   <div class="row">${vu ? `<button class="go" data-c="1">Je savais</button><button data-c="0">À revoir</button>` : `<button class="go" data-a="voir">Voir la réponse</button>`}</div>`;
 };
 V.referentiel = () => `<h1>Référentiel RNCP40682</h1><p class="lead">Juriste d'affaires, niveau 7. Quatre blocs de compétences.</p>
@@ -184,12 +185,29 @@ function rendre() {
 function dessiner() {
   const el = $('#vue'), s = cur.s;
   el.className = cur.v === 'sujet' && lus(s.id).etat !== 'vide' ? 'large' : '';
-  el.innerHTML = V[cur.v](s);
+  const calme = el.className === 'large', maison = cur.v === 'accueil', leg = cur.v === 'serie' && S.run ? legende() : '';
+  document.body.dataset.page = calme ? 'epreuve' : cur.v;
+  el.innerHTML = calme || maison ? V[cur.v](s) : `<div class="fen">${leg}</div><div class="feuille">${V[cur.v](s)}</div>`;
   $('#nav').innerHTML = PAGES.map(([p, t]) => `<a href="#${p}" ${p === (s ? 'sujets' : cur.v === 'serie' ? 'qcm' : cur.v) ? 'aria-current="page"' : ''}>${t}</a>`).join('');
   if (cur.v === 'sujet' && lus(s.id).etat !== 'vide') { doc(-1); temps(); puces(); }
   if (cur.v === 'corrige') bilan();
-  majCompteurs();
+  majCompteurs(); trois();
 }
+/* --- scène 3D : ce que chaque page y montre --- */
+const legende = () => { const v = S.run.rep.filter(Boolean).length, f = S.run.rep.length - v; return `<p class="leg"><span><i class="f"></i>À revoir : ${f}</span><span><i class="v"></i>Justes : ${v}</span></p>`; };
+function trois() {
+  const plat = S.plat || !window.SCENE; document.body.classList.toggle('plat', !!plat); $('#trois').textContent = S.plat ? 'Activer la 3D' : 'Désactiver la 3D';
+  if (!window.SCENE) return; const s = cur.s, o = {};
+  if (plat || document.body.dataset.page === 'epreuve') return SCENE.page(cur.v, { pause: 1 });
+  if (cur.v === 'sujets') o.liste = choix(); if (cur.v === 'sujet') o.sujet = s;
+  if (cur.v === 'serie' && S.run) { o.vrai = S.run.rep.filter(Boolean).length; o.faux = S.run.rep.length - o.vrai; o.penche = Math.max(-.3, Math.min(.3, (o.vrai - o.faux) * .06)); }
+  if (cur.v === 'corrige' && Object.values(lus(s.id).ok).some(Boolean)) o.penche = (note(s, lus(s.id)) / 20 - .5) * .56;
+  SCENE.page(cur.v, o);
+}
+addEventListener('scene-prete', () => trois()); addEventListener('scene-perdue', () => { window.SCENE = null; trois(); });
+addEventListener('scene-choix', e => { const { type, id } = e.detail; if (type === 'bloc') ouvrir(id); else location.hash = lien(sujet(id))[0].slice(1); });
+function ouvrir(b) { S.f = { b, n: 0 }; sauver(); location.hash = 'sujets'; }
+for (const [ev, f] of [['pointerover', 1], ['pointerout', 0], ['focusin', 1], ['focusout', 0]]) addEventListener(ev, e => { const b = e.target.closest?.('[data-bl]'); if (b && window.SCENE) SCENE.appeler(f ? +b.dataset.bl : 0); });
 function doc(i) { const s = cur.s, d = s.docs[i];
   $('#doc').innerHTML = d ? `<h3>${s.blanc ? '' : `Document ${i + 1}. `}${d[0]}</h3>${d[1]}` : `<h3>Contexte professionnel</h3>${s.ctx}`;
   $$('[data-doc]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.doc === i)); $('#docs').scrollTop = 0; }
@@ -212,6 +230,7 @@ async function copier() { const s = cur.s, c = lus(s.id);
 addEventListener('click', e => {
   const b = e.target.closest('button,a'); if (!b) return; const d = b.dataset;
   if (b.id === 'skip') { e.preventDefault(); return $('#vue').focus(); }
+  if (d.bl) return window.SCENE && !S.plat ? SCENE.saisir(+d.bl) : ouvrir(+d.bl);
   if (d.part) { e.preventDefault(); return $('#partie' + (+d.part + 1)).scrollIntoView(); }
   if (d.doc) return doc(+d.doc);
   if (d.f) { filtre = +d.f; vu = false; return dessiner(); }
@@ -224,6 +243,7 @@ addEventListener('click', e => {
   if (d.o) { const r = S.run, x = +d.o, q = items(r)[r.i].q, nb = q[4] || 1; r.sel = r.sel.includes(x) ? r.sel.filter(y => y !== x) : q[0] !== 'O' && nb === 1 ? [x] : q[0] !== 'O' && r.sel.length >= nb ? r.sel : [...r.sel, x]; sauver(); dessiner(); return $(`[data-o="${x}"]`).focus({ preventScroll: true }); }
   const c = cur.s && d.a && copie(cur.s.id);
   switch (d.a) {
+    case 'trois': S.plat = !S.plat; sauver(); trois(); break;
     case 'hasard': { const l = choix(), n = l.filter(s => lus(s.id).etat === 'vide'), z = melange(n.length ? n : l)[0]; if (z) location.hash = lien(z)[0].slice(1); else dire('Aucun sujet dans cette sélection'); break; }
     case 'valider': { const r = S.run; r.ok = true; r.rep[r.i] = juste(items(r)[r.i].q, r.sel); sauver(); dessiner(); $('[data-a=suite]').focus({ preventScroll: true }); $('.exp').scrollIntoView({ block: 'nearest' }); break; }
     case 'suite': { const r = S.run, t = items(r).length; r.i++; r.sel = []; r.ok = false; if (r.i === t) { const h = S.notes[r.cle] = S.notes[r.cle] || []; h.push({ n: 20 * r.rep.filter(Boolean).length / t, d: Date.now() }); if (h.length > 20) h.shift(); } sauver(); dessiner(); scrollTo({ top: 0, behavior: 'instant' }); $('#vue').focus({ preventScroll: true }); break; }
@@ -244,7 +264,7 @@ addEventListener('click', e => {
 addEventListener('input', e => { const d = e.target.dataset;
   if (d.q) { const c = copie(cur.s.id); c.r[d.q] = e.target.value; const n = mots(e.target.value); $(`[data-m="${d.q}"]`).textContent = `${n} mot${n > 1 ? 's' : ''}`; sauver(); puces(); if (!sauveOk) dire('Ce navigateur bloque l’enregistrement : copiez votre copie avant de quitter'); }
   if (d.cl) { S.clauses[d.cl] = e.target.value; sauver(); }
-  if (d.ok) { copie(cur.s.id).ok[d.ok] = e.target.checked; sauver(); bilan(); } });
+  if (d.ok) { copie(cur.s.id).ok[d.ok] = e.target.checked; sauver(); bilan(); trois(); } });
 addEventListener('hashchange', () => { document.body.style.overflow = ''; rendre(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && $('#docs')?.classList.contains('ouvert')) $('[data-a=docs]').click(); });
 addEventListener('pagehide', sauver);

@@ -12,12 +12,14 @@
 </head>
 <body>
 <a class="skip" href="#vue" id="skip">Aller au contenu</a>
+<canvas id="scene" aria-hidden="true"></canvas>
 <header class="top" id="top">
   <a class="brand" href="#accueil">Prépa juriste d'affaires</a>
   <nav id="nav" aria-label="Navigation principale"></nav>
 </header>
 <main id="vue" tabindex="-1"></main>
-<footer id="pied"><p>Site d'entraînement non officiel. Sujets fictifs et corrigés non officiels : faites valider les points délicats par vos enseignants. Droit vérifié en décembre 2026.</p></footer>
+<div id="bulle" aria-hidden="true" hidden></div>
+<footer id="pied"><button data-a="trois" id="trois">Désactiver la 3D</button><p>Site d'entraînement non officiel. Sujets fictifs et corrigés non officiels : faites valider les points délicats par vos enseignants. Droit vérifié en décembre 2026.</p></footer>
 <div id="statut" class="toast" role="status" aria-live="polite"></div>
 <script src="data/outils.js"></script>
 <script src="data/bloc1.js"></script>
@@ -30,5 +32,6 @@
 <script src="data/qcm.js"></script>
 <script src="data/ressources.js"></script>
 <script src="js/app.js"></script>
+<script src="js/scene.js" defer></script>
 </body>
 </html>
