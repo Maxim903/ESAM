@@ -110,3 +110,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .gros{font:700 3rem/1 var(--h);margin:0 0 6px}#note .niv{white-space:nowrap}
 .tabs+.tabs{margin-top:-4px}
 .faits .pill.n1{background:var(--bg)}
+/* compteurs d'échéances */
+.copie h2{margin:0;font-size:1.05rem;line-height:32px}.copie .d{font-size:.95rem}.copie b.j{font-size:1.15rem}
+.cpt{display:flex;flex-wrap:wrap;gap:0 14px;min-height:32px;font-variant-numeric:tabular-nums}.cpt span{white-space:nowrap}
+.cpt b{font:700 1.5rem/32px var(--h);background:var(--hi);padding:0 6px}

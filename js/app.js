@@ -3,7 +3,23 @@
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KEY = 'prepa-ja-1', DUREE = 4 * 3600, JOURS = [0, 1, 3, 7, 14];
-const EPREUVES = [[2, 2027, 0, 28], [3, 2027, 1, 19]];
+/* Échéances à l'heure de Paris (h = heure connue ; sinon compte en jours seulement). */
+const EPREUVES = [
+  { b: 2, t: 'Bloc 2', d: '2027-01-28T09:00:00+01:00', l: '28 janvier 2027, 9 h à 13 h', h: 1, fin: 4 },
+  { b: 3, t: 'Bloc 3', d: '2027-02-19T09:00:00+01:00', l: '19 février 2027, 9 h à 13 h', h: 1, fin: 4 },
+  { b: 1, t: 'Blocs 1 et 4', d: '2027-07-05T00:00:00+02:00', l: '5 et 6 juillet 2027, à confirmer', fin: 48 },
+  { b: 4, t: 'Soutenance', d: '2027-07-07T00:00:00+02:00', l: '7 juillet 2027', fin: 24 }];
+const passe = e => Date.now() >= Date.parse(e.d) + e.fin * 36e5;
+function reste(e) {
+  const ms = Date.parse(e.d) - Date.now();
+  if (passe(e)) return 'Terminé';
+  if (ms <= 0) return 'En cours';
+  const u = (n, x) => `<span><b>${n}</b> ${x}${n > 1 && x !== 'min' ? 's' : ''}</span>`;
+  if (!e.h) return u(Math.ceil(ms / 864e5), 'jour');
+  const m = Math.ceil(ms / 6e4);
+  return u(Math.floor(m / 1440), 'jour') + u(Math.floor(m / 60) % 24, 'heure') + u(m % 60, 'min');
+}
+const majCompteurs = () => $$('[data-cpt]').forEach(x => { const h = reste(EPREUVES[x.dataset.cpt]); if (x.dataset.v !== h) { x.dataset.v = h; x.innerHTML = h; } });
 const PAGES = [['accueil', 'Accueil'], ['sujets', 'Sujets'], ['qcm', 'QCM'], ['methode', 'Méthode'], ['clauses', 'Clauses'], ['fiches', 'Fiches'], ['cartes', 'Cartes'], ['referentiel', 'Référentiel']];
 const NIV = { A: 'Expertise', B: 'Maîtrise', C: 'Acquis', D: 'En cours', E: 'Non acquis' };
 let S = { copies: {}, cartes: {}, clauses: {}, f: { b: 0, n: 0 }, run: null, notes: {} }, tic = null, vu = false, filtre = 0, sauveOk = true, ratees = [];
@@ -53,15 +69,14 @@ const syl = l => `<div class="syl">${l.map(([M, m, C], i) => { const n = l.lengt
 
 const V = {};
 V.accueil = () => {
-  const j = EPREUVES.map(([b, y, m, d]) => ({ b, d: Math.floor(Date.UTC(y, m, d) / 864e5) - jour(), l: `${d} ${m ? 'février' : 'janvier'}, 9 h à 13 h` }));
-  const bloc = (j.find(x => x.d >= 0) || j[1]).b;
+  const bloc = (EPREUVES.find(e => !passe(e)) || EPREUVES[1]).b;
   const encours = SUJETS.find(s => lus(s.id).etat === 'cours') || SUJETS.find(s => lus(s.id).etat === 'rendu');
   const next = encours || SUJETS.find(s => s.b === bloc && lus(s.id).etat === 'vide') || SUJETS.find(s => lus(s.id).etat === 'vide') || SUJETS[0];
   const [h, a] = lien(next), n = dues().length;
   return `<section class="hero"><div><h1>Choisissez un sujet, un niveau, et raisonnez.</h1>
   <p class="lead">Quarante sujets sur les quatre blocs du titre RNCP40682, en trois niveaux de complexité. Pas le temps de rédiger ? Les QCM font travailler le même raisonnement.</p>
   <div class="row"><a class="btn jaune" href="${h}">${a} : ${esc(next.t.replace('Épreuve blanche ESAM : ', ''))}</a><a class="btn ghost" href="#qcm">Faire un QCM</a>${n ? `<a class="btn ghost" href="#cartes">Réviser ${n} carte${n > 1 ? 's' : ''}</a>` : ''}</div></div>
-  <div class="copie" aria-label="Dates des épreuves">${j.map(x => `<p class="d"><b class="j">Bloc ${x.b}</b><mark>${x.d > 1 ? `dans ${x.d} jours` : x.d === 1 ? 'demain' : x.d === 0 ? "aujourd'hui" : 'passé'}</mark></p><p>${x.l}</p>`).join('')}<p>Blocs 1 et 4 : juillet 2027</p></div></section>
+  <div class="copie"><h2>Prochaines échéances</h2>${EPREUVES.map((e, i) => `<p class="d"><b class="j">${e.t}</b><span>${e.l}</span></p><p class="cpt" role="timer" aria-label="Temps restant, ${e.t}" data-cpt="${i}"></p>`).join('')}</div></section>
   <h2>Où vous en êtes</h2><p class="mut">Dernière auto-évaluation. Un bloc est validé quand toutes ses compétences atteignent au moins C.</p>
   <div>${BLOCS.map(b => { const k = Object.keys(COMP).filter(k => k[1] == b.n), ok = k.filter(x => 'ABC'.includes(dernier(x) || '-')).length;
     const no = SUJETS.filter(s => s.b === b.n && lus(s.id).etat === 'evalue').map(s => note(s, lus(s.id))), qn = Object.entries(S.notes).filter(([x]) => x[1] == b.n).map(([, l]) => l[l.length - 1].n);
@@ -173,6 +188,7 @@ function dessiner() {
   $('#nav').innerHTML = PAGES.map(([p, t]) => `<a href="#${p}" ${p === (s ? 'sujets' : cur.v === 'serie' ? 'qcm' : cur.v) ? 'aria-current="page"' : ''}>${t}</a>`).join('');
   if (cur.v === 'sujet' && lus(s.id).etat !== 'vide') { doc(-1); temps(); puces(); }
   if (cur.v === 'corrige') bilan();
+  majCompteurs();
 }
 function doc(i) { const s = cur.s, d = s.docs[i];
   $('#doc').innerHTML = d ? `<h3>${s.blanc ? '' : `Document ${i + 1}. `}${d[0]}</h3>${d[1]}` : `<h3>Contexte professionnel</h3>${s.ctx}`;
@@ -232,6 +248,8 @@ addEventListener('input', e => { const d = e.target.dataset;
 addEventListener('hashchange', () => { document.body.style.overflow = ''; rendre(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && $('#docs')?.classList.contains('ouvert')) $('[data-a=docs]').click(); });
 addEventListener('pagehide', sauver);
+setInterval(majCompteurs, 1000);
+addEventListener('visibilitychange', majCompteurs);
 /* Deux onglets ouverts : reprendre ce que l'autre vient d'enregistrer, au lieu de l'écraser. */
 addEventListener('storage', e => { if (e.key === KEY && e.newValue) try { S = Object.assign(S, JSON.parse(e.newValue)); } catch { /* valeur illisible : on garde la nôtre */ } });
 
