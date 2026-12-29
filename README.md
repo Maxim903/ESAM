@@ -17,6 +17,7 @@ Site statique, sans installation ni compilation : ouvrir `index.html`.
 - `data/ressources.js` : méthode, clauses, fiches, cartes, nouveautés
 - `js/app.js`, `css/style.css` : fonctionnement et apparence
 - `pdf/` : recueils à télécharger, produits par `node src/pdf.js` (avec Playwright) ; à relancer après toute modification d'un sujet, d'un corrigé ou de la mise en page
+- `img/` : logo du site
 - `src/scene.js` : la bibliothèque en 3D ; `js/scene.js` est sa version prête à servir, avec three.js (licence MIT) incluse
 
 Le site reste utilisable sans la 3D : repli automatique si l'appareil ne la gère pas.

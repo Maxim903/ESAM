@@ -10,7 +10,7 @@ const R = path.join(__dirname, '..'), D = path.join(R, 'pdf');
       const ok = await p.evaluate(async ([b, k, c]) => {
         const t = k === 'eb' ? 'Six examens blancs complets' : "Huit versions de l'épreuve";
         PAPIER(SUJETS.filter(s => s.b === b && s[k]), c, t); document.title = `Bloc ${b}, ${t.toLowerCase()}, ${c ? 'corrigés' : 'sujets'}`;
-        await Promise.all(['500', '600', '700'].flatMap(g => [document.fonts.load(g + ' 12px Figtree'), document.fonts.load(g + ' 12px "Familjen Grotesk"')])); await document.fonts.ready;
+        await Promise.all(['500', '600', '700'].flatMap(g => [document.fonts.load(g + ' 12px Figtree'), document.fonts.load(g + ' 12px "Familjen Grotesk"')])); await document.fonts.ready; await Promise.all([...document.querySelectorAll('#imp img')].map(i => i.decode()));
         return document.fonts.check('600 12px Figtree') && [...document.fonts].some(f => f.status === 'loaded');
       }, [b, k, c]);
       if (!ok) throw new Error('Polices du site non chargées');
