@@ -12,8 +12,8 @@ const EPREUVES = [
 const passe = e => Date.now() >= Date.parse(e.d) + e.fin * 36e5;
 function reste(e) {
   const ms = Date.parse(e.d) - Date.now();
-  if (passe(e)) return 'Terminé';
-  if (ms <= 0) return 'En cours';
+  if (passe(e)) return '<em>Terminé</em>';
+  if (ms <= 0) return '<em>En cours</em>';
   const u = (n, x) => `<span><b>${n}</b> ${x}${n > 1 && x !== 'min' ? 's' : ''}</span>`;
   if (!e.h) return u(Math.ceil(ms / 864e5), 'jour');
   const m = Math.ceil(ms / 6e4);
@@ -76,7 +76,7 @@ V.accueil = () => {
   return `<section class="hero"><div><h1>Choisissez un sujet, un niveau, et raisonnez.</h1>
   <p class="lead">Quarante sujets sur les quatre blocs du titre RNCP40682, en trois niveaux de complexité. Pas le temps de rédiger ? Les QCM font travailler le même raisonnement.</p>
   <div class="row"><a class="btn jaune" href="${h}">${a} : ${esc(next.t.replace('Épreuve blanche ESAM : ', ''))}</a><a class="btn ghost" href="#qcm">Faire un QCM</a>${n ? `<a class="btn ghost" href="#cartes">Réviser ${n} carte${n > 1 ? 's' : ''}</a>` : ''}</div></div>
-  <div class="copie"><h2>Prochaines échéances</h2>${EPREUVES.map((e, i) => `<p class="d"><b class="j">${e.t}</b><span>${e.l}</span></p><p class="cpt" role="timer" aria-label="Temps restant, ${e.t}" data-cpt="${i}"></p>`).join('')}</div></section>
+  <div class="ech"><h2>Prochaines échéances</h2>${EPREUVES.map((e, i) => `<div class="ec e${i + 1}${e.h ? '' : ' court'}"><h3>${e.t}</h3><p>${e.l}</p><div class="cpt" role="timer" aria-label="Temps restant, ${e.t}" data-cpt="${i}"></div></div>`).join('')}</div></section>
   <h2>Où vous en êtes</h2><p class="mut">Dernière auto-évaluation. Un bloc est validé quand toutes ses compétences atteignent au moins C.</p>
   <div>${BLOCS.map(b => { const k = Object.keys(COMP).filter(k => k[1] == b.n), ok = k.filter(x => 'ABC'.includes(dernier(x) || '-')).length;
     const no = SUJETS.filter(s => s.b === b.n && lus(s.id).etat === 'evalue').map(s => note(s, lus(s.id))), qn = Object.entries(S.notes).filter(([x]) => x[1] == b.n).map(([, l]) => l[l.length - 1].n);
