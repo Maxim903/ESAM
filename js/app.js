@@ -76,7 +76,7 @@ const V = {};
 V.accueil = () => {
   const bloc = (EPREUVES.find(e => !passe(e)) || EPREUVES[1]).b;
   const next = SUJETS.find(s => s.b === bloc && !S.bilans[s.id]) || SUJETS[0], n = CARTES.length;
-  return `<section class="hall"><div class="dire"><h1>Préparez votre certification de juriste d'affaires.</h1>
+  return `<section class="hall"><div class="dire"><h1>Préparez votre certification de juriste d'affaires</h1>
   <p>Tout pour réviser les quatre blocs du titre RNCP40682 : ${MATIERES.length} cours, ${SUJETS.length} sujets corrigés, dont douze examens blancs, et des QCM notés. Choisissez un bloc pour voir ses sujets.</p>
   <div class="row"><a class="btn jaune" href="#sujet-${next.id}">Composer : ${esc(next.t.replace('Épreuve blanche ESAM : ', ''))}</a><a class="btn ghost" href="#epreuve-${next.id}">Le faire en QCM</a><a class="btn ghost" href="#cours">Lire les cours</a><a class="btn ghost" href="#qcm">QCM par bloc et par matière</a><a class="btn ghost" href="#cartes">Réviser ${n} cartes</a></div>
   <div class="codes" role="group" aria-label="Ouvrir un bloc">${BLOCS.map(b => `<button class="b${b.n}" data-bl="${b.n}">Bloc ${b.n}</button>`).join('')}</div></div><div class="fen"></div></section>
