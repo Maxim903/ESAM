@@ -1,7 +1,7 @@
 /* QCM par cas. Question : [réflexe, énoncé, réponses, explication, nombre de bonnes réponses].
    Les bonnes réponses sont écrites en premier et mélangées à l'affichage.
    Réflexe "O" : étapes à remettre en ordre, écrites ici dans le bon ordre. */
-window.REFLEXES = { Q: 'Qualifier', P: 'Poser le problème', M: 'Trouver la règle', m: 'Appliquer aux faits', C: 'Conclure', I: 'Imbriquer', S: 'Décider', O: 'Ordonner' };
+window.REFLEXES = { Q: 'Qualifier', P: 'Poser le problème', M: 'Trouver la règle', m: 'Appliquer aux faits', C: 'Conclure', I: 'Imbriquer', S: 'Décider', R: 'Rédiger', O: 'Ordonner' };
 window.QCM = [];
 {
   const C = (b, niv, t, f, qs) => QCM.push({ id: `q${b}-${niv}-${QCM.filter(x => x.b === b && x.niv === niv).length + 1}`, b, niv, t, f, qs });

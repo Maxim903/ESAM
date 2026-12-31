@@ -52,7 +52,7 @@ function dernier(k) {
 }
 const badge = n => n ? `<span class="niv ${'ABC'.includes(n) ? 'ok' : 'ko'}" title="${NIV[n]}">${n}</span>` : `<span class="niv" title="Pas encore évaluée">–</span>`;
 const dues = () => CARTES.map((c, i) => i).filter(i => (!filtre || CARTES[i][0] === filtre) && !S.sues.includes(i)).sort((a, b) => ratees.indexOf(a) - ratees.indexOf(b));
-const etat = s => { const c = S.bilans[s.id]; return c ? `Évaluée pendant cette visite : ${n20(note(s, c))}` : ''; };
+const etat = s => { const c = S.bilans[s.id], h = S.notes[cleQ(s)]; return [c && `Rédaction : ${n20(note(s, c))}`, h && `QCM : ${n20(h[h.length - 1].n)}`].filter(Boolean).join('. '); };
 
 /* Note sur 20 : part des points cochés, pondérée par le temps conseillé de chaque question. */
 const part = (q, c) => q.k.filter((_, i) => c.ok[q.id + '.' + i]).length / q.k.length;
@@ -69,8 +69,8 @@ V.accueil = () => {
   const bloc = (EPREUVES.find(e => !passe(e)) || EPREUVES[1]).b;
   const next = SUJETS.find(s => s.b === bloc && !S.bilans[s.id]) || SUJETS[0], n = CARTES.length;
   return `<section class="hall"><div class="dire"><h1>Entrez dans la bibliothèque du juriste d'affaires.</h1>
-  <p>Soixante-huit sujets, dont douze examens blancs complets et seize versions de l'épreuve graduées de 1 à 8, et 133 questions de QCM pour préparer le titre RNCP40682. Saisissez un code pour ouvrir son bloc.</p>
-  <div class="row"><a class="btn jaune" href="#sujet-${next.id}">Composer : ${esc(next.t.replace('Épreuve blanche ESAM : ', ''))}</a><a class="btn ghost" href="#qcm">Faire un QCM</a><a class="btn ghost" href="#cartes">Réviser ${n} cartes</a></div>
+  <p>Soixante-huit sujets, dont douze examens blancs complets et seize versions de l'épreuve graduées de 1 à 8, et 133 questions de QCM par thème pour préparer le titre RNCP40682. Chaque sujet se traite au choix en rédaction ou en QCM. Saisissez un code pour ouvrir son bloc.</p>
+  <div class="row"><a class="btn jaune" href="#sujet-${next.id}">Composer : ${esc(next.t.replace('Épreuve blanche ESAM : ', ''))}</a><a class="btn ghost" href="#epreuve-${next.id}">Le faire en QCM</a><a class="btn ghost" href="#qcm">QCM par thème</a><a class="btn ghost" href="#cartes">Réviser ${n} cartes</a></div>
   <div class="codes" role="group" aria-label="Ouvrir un bloc">${BLOCS.map(b => `<button class="b${b.n}" data-bl="${b.n}">Bloc ${b.n}</button>`).join('')}</div></div><div class="fen"></div></section>
   <div class="feuille"><div class="ech"><h2>Prochaines échéances</h2>${EPREUVES.map((e, i) => `<div class="ec e${i + 1}"><h3>${e.t}</h3><p>${e.l}</p><div class="cpt" role="timer" aria-label="Temps restant, ${e.t}" data-cpt="${i}"></div></div>`).join('')}</div>
   <h2>Vos résultats de cette visite</h2><p class="mut">Ils s'effacent quand vous fermez ou actualisez la page. Un bloc est validé quand toutes ses compétences atteignent au moins C.</p>
@@ -85,21 +85,25 @@ const rang = s => s.ver ? 2 : s.eb ? 1 : 0;
 const dense = s => `${s.docs.length} documents, ${Math.round(mots(texte([s.ctx, ...s.docs.map(d => d.join(' '))].join(' '))) / 10) * 10} mots à lire. Matières : ${s.mat.join(', ').toLowerCase()}.`;
 const choix = () => SUJETS.filter(s => (!S.f.b || s.b === S.f.b) && (!S.f.n || s.niv === S.f.n) && (!S.f.e || (S.f.e === 1 ? s.eb : s.ver))).sort((a, b) => a.b - b.b || rang(a) - rang(b) || a.niv - b.niv || (a.ver || 0) - (b.ver || 0));
 V.sujets = () => { const l = choix();
-  return `<h1>Sujets</h1><p class="lead">Quatre heures par sujet, avec corrigé et note sur 20. Les <b>examens blancs complets</b> des blocs 2 et 3 reprennent la configuration de l'épreuve de l'école : mêmes parties, mêmes types de documents, mêmes consignes. Les <b>versions 1 à 8</b> gardent cette trame, de la moins dense à la plus dense, mêlent plusieurs matières et ajoutent une question transversale de raisonnement.</p>
+  return `<h1>Sujets</h1><p class="lead">Chaque sujet se traite de deux façons&nbsp;: la <b>rédaction</b>, en quatre heures comme le jour de l'épreuve, ou le <b>QCM</b>, qui suit la même épreuve question par question et vérifie votre raisonnement. Les deux donnent une note sur 20. Les <b>examens blancs complets</b> des blocs 2 et 3 reprennent la configuration de l'épreuve de l'école : mêmes parties, mêmes types de documents, mêmes consignes. Les <b>versions 1 à 8</b> gardent cette trame, de la moins dense à la plus dense, mêlent plusieurs matières et ajoutent une question transversale de raisonnement.</p>
 ${chips('Type de sujet', [[0, 'Tous les sujets'], [1, 'Examens blancs complets'], [2, 'Versions 1 à 8']], S.f.e || 0, 'fe')}${chips('Bloc', BL, S.f.b, 'fb')}${chips('Niveau de complexité', NV, S.f.n, 'fn')}
 <dl class="news">${[1, 2, 3].filter(n => !S.f.n || S.f.n === n).map(n => `<dt>${pill(n)}</dt><dd>${NIVEAUX[n].d}</dd>`).join('')}</dl>
 <div class="row" style="margin-top:14px"><button class="go" data-a="hasard">Tirer un sujet au hasard</button><span class="mut">${l.length} sujet${l.length > 1 ? 's' : ''} dans cette sélection</span></div>
-${BLOCS.filter(b => l.some(s => s.b === b.n)).map(b => `<h2>Bloc ${b.n} : ${b.t.toLowerCase()}</h2>${[1, 4].includes(b.n) ? `<p class="mut">Le dossier ne contient pas de sujet blanc pour ce bloc. La structure est donc construite d'après le référentiel${b.n === 4 ? ', sous la forme d’un rapport d’analyse professionnelle,' : ''} et peut différer de l'épreuve réelle.</p>` : ''}${l.filter(s => s.b === b.n).map(s => { const e = etat(s); return `<div class="sujet"><div>${pill(s.niv)}<h3>${esc(s.t)}</h3><p>${s.sect}. ${s.op}.</p>${s.ver ? `<p class="etat">${dense(s)}</p>` : ''}<p class="etat">${s.diff}</p>${e ? `<p class="etat"><b>${e}</b></p>` : ''}</div><div class="row"><a class="btn go" href="#sujet-${s.id}">Composer</a></div></div>`; }).join('')}`).join('')}`; };
+${BLOCS.filter(b => l.some(s => s.b === b.n)).map(b => `<h2>Bloc ${b.n} : ${b.t.toLowerCase()}</h2>${[1, 4].includes(b.n) ? `<p class="mut">Le dossier ne contient pas de sujet blanc pour ce bloc. La structure est donc construite d'après le référentiel${b.n === 4 ? ', sous la forme d’un rapport d’analyse professionnelle,' : ''} et peut différer de l'épreuve réelle.</p>` : ''}${l.filter(s => s.b === b.n).map(s => { const e = etat(s); return `<div class="sujet"><div>${pill(s.niv)}<h3>${esc(s.t)}</h3><p>${s.sect}. ${s.op}.</p>${s.ver ? `<p class="etat">${dense(s)}</p>` : ''}<p class="etat">${s.diff}</p>${e ? `<p class="etat"><b>${e}</b></p>` : ''}</div><div class="row"><a class="btn go" href="#sujet-${s.id}" aria-label="Rédiger : ${esc(s.t)}">Rédiger</a><a class="btn" href="#epreuve-${s.id}" aria-label="Répondre en QCM : ${esc(s.t)}">Répondre en QCM</a></div></div>`; }).join('')}`).join('')}`; };
 
+const volet = (s, x) => `<aside class="docs" id="docs" aria-label="Contexte et documents"><button class="ferme go" data-a="docs">${x}</button><div class="tabs"><button data-doc="-1" aria-pressed="true">Contexte</button>${s.docs.map((d, i) => `<button data-doc="${i}" aria-pressed="false">${s.blanc ? 'Repères' : 'Document ' + (i + 1)}</button>`).join('')}</div><div id="doc"></div></aside>`;
 V.sujet = s => {
   const c = lus(s.id);
-  if (c.etat === 'vide') return `<div style="max-width:760px;padding-top:32px"><h1>${esc(s.t)}</h1><p class="lead">${pill(s.niv)} Bloc ${s.b}. ${s.op}. ${s.b === 1 ? 'Étude de cas' : s.b === 4 ? 'Rapport d’analyse professionnelle' : 'Cas pratique'}, 4 heures.</p><p><b>${NIVEAUX[s.niv].t}.</b> ${s.ver ? '' : NIVEAUX[s.niv].d + ' '}${s.diff}</p>${s.ver ? `<p>${dense(s)}</p>` : ''}${s.ctx}
-  <h2>Avant de commencer</h2><ul><li><b>Rien n'est enregistré.</b> Si vous quittez l'épreuve, fermez ou actualisez la page, votre copie est effacée et l'épreuve repart de zéro.</li><li>Pour garder votre travail, utilisez « Copier ma copie » avant de partir.</li><li>Le chronomètre peut être mis en pause, sans quitter la page.</li><li>Vous vous attribuez les points du corrigé à la fin : la note sur 20 en découle.</li><li>Comptez 15 minutes de lecture et 5 minutes de relecture.</li></ul>
-  <div class="row"><button class="go" data-a="debut">Commencer l'épreuve</button><button data-a="rendre">Lire le corrigé sans composer</button><button data-a="imprimer">Imprimer ou enregistrer en PDF</button><a class="btn" href="#qcm">Faire plutôt un QCM</a></div></div>`;
+  if (c.etat === 'vide') return `<div style="max-width:760px;padding-top:32px"><h1>${esc(s.t)}</h1><p class="lead">${pill(s.niv)} Bloc ${s.b}. ${s.op}. ${s.b === 1 ? 'Étude de cas' : s.b === 4 ? 'Rapport d’analyse professionnelle' : 'Cas pratique'}, 4 heures.</p><p><b>${NIVEAUX[s.niv].t}.</b> ${s.ver ? '' : NIVEAUX[s.niv].d + ' '}${s.diff}</p>${s.ver ? `<p>${dense(s)}</p>` : ''}
+  <h2>Comment voulez-vous répondre ?</h2><div class="voies"><div><h3>Par la rédaction</h3><p>Quatre heures, comme le jour de l'épreuve. Vous rédigez, puis vous comparez votre copie au corrigé.</p><button class="go" data-a="debut">Commencer l'épreuve</button></div>
+  <div><h3>Par le QCM</h3><p>${epreuve(s).length} questions sur le raisonnement à tenir, de la partie 1 à la partie ${s.parts.length}, avec les documents. Correction après chaque réponse.</p><a class="btn go" href="#epreuve-${s.id}">Répondre en QCM</a></div></div>
+  <h2>Le contexte</h2>${s.ctx}
+  <h2>Avant de rédiger</h2><ul><li><b>Rien n'est enregistré.</b> Si vous quittez l'épreuve, fermez ou actualisez la page, votre copie est effacée et l'épreuve repart de zéro.</li><li>Pour garder votre travail, utilisez « Copier ma copie » avant de partir.</li><li>Le chronomètre peut être mis en pause, sans quitter la page.</li><li>Vous vous attribuez les points du corrigé à la fin : la note sur 20 en découle.</li><li>Comptez 15 minutes de lecture et 5 minutes de relecture.</li></ul>
+  <div class="row"><button data-a="rendre">Lire le corrigé sans composer</button><button data-a="imprimer">Imprimer ou enregistrer en PDF</button></div></div>`;
   let n = 0;
   return `<h1 style="padding-top:22px;font-size:1.7rem">${esc(s.t)}</h1><div class="barre"><span class="chrono" id="chrono" role="timer" aria-label="Temps restant"></span><button data-a="pause" id="pause"></button><button class="voir-docs" data-a="docs">Documents</button>
   <span class="parts">${s.parts.map((p, i) => `<a href="#partie${i + 1}" data-part="${i}" aria-label="Partie ${i + 1} : ${esc(p.t)}">${i + 1}</a>`).join('')}</span><span class="sp"></span><button class="go" data-a="fin">Rendre</button></div><div id="dlg"></div>
-  <div class="epreuve"><aside class="docs" id="docs" aria-label="Contexte et documents"><button class="ferme go" data-a="docs">Revenir à ma copie</button><div class="tabs"><button data-doc="-1" aria-pressed="true">Contexte</button>${s.docs.map((d, i) => `<button data-doc="${i}" aria-pressed="false">${s.blanc ? 'Repères' : 'Document ' + (i + 1)}</button>`).join('')}</div><div id="doc"></div></aside>
+  <div class="epreuve">${volet(s, 'Revenir à ma copie')}
   <div>${s.parts.map((p, i) => `<section id="partie${i + 1}"><div class="ptitre"><h2>Partie ${i + 1}. ${p.t}</h2><span class="temps">${p.qs.reduce((a, q) => a + q.m, 0)} min conseillées</span></div>${p.intro ? `<p>${p.intro}</p>` : ''}${p.qs.map((q, k) => `<div class="q"><div id="l${++n}">${p.qs.length > 1 && !s.blanc ? `<b>Question ${k + 1}.</b> ` : ''}${q.q}</div><textarea data-q="${q.id}" aria-labelledby="l${n}" spellcheck="true">${esc(c.r[q.id] || '')}</textarea><p class="pied"><span>${q.m} min</span><span data-m="${q.id}">${mots(c.r[q.id] || '')} mots</span></p></div>`).join('')}</section>`).join('')}
   <div class="row"><button class="go" data-a="fin">Rendre la copie</button><button data-a="copier">Copier ma copie</button><button data-a="imprimer">Imprimer ou enregistrer en PDF</button></div></div></div>`;
 };
@@ -155,37 +159,75 @@ ${BLOCS.map(b => `<h2>Bloc ${b.n} : ${b.t.toLowerCase()}</h2><p>${b.e}.<br><b>${
 /* --- QCM --- */
 const melange = l => { l = [...l]; for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
 const cas = id => QCM.find(c => c.id === id);
-const items = r => r.cas.flatMap(id => cas(id).qs.map((q, i) => ({ c: cas(id), q, i })));
+const items = r => r.liste || r.cas.flatMap(id => cas(id).qs.map((q, i) => ({ c: cas(id), q, i })));
 const sol = q => q[2].map((_, i) => i).slice(0, q[0] === 'O' ? undefined : q[4] || 1);
 const juste = (q, a) => { const s = sol(q); return q[0] === 'O' ? s.every((x, i) => a[i] === x) : a.length === s.length && s.every(x => a.includes(x)); };
-function lancerQcm(cle, l) { S.run = { cle, cas: l.map(c => c.id), i: 0, rep: [], sel: [], ok: false, mel: l.flatMap(c => c.qs.map(q => { let m = melange(q[2].map((_, i) => i)); if (q[0] === 'O' && m.every((x, i) => x === i)) m.push(m.shift()); return m; })) }; location.hash = 'qcm-serie'; }
+const brasser = q => { const m = melange(q[2].map((_, i) => i)); if (q[0] === 'O' && m.every((x, i) => x === i)) m.push(m.shift()); return m; };
+/* QCM d'un sujet : les questions écrites pour lui, dans l'ordre de l'épreuve ; à défaut, une question de méthode sur la même consigne ;
+   puis son raisonnement clé à remettre en ordre. */
+const cleQ = s => `e${s.b}-${s.id}`;
+const OUORDRE = { 1: 'p1q2', 2: 'p1q1', 3: 'p1q1', 4: 'p4q2' };
+function epreuve(s) {
+  const n = SUJETS.filter(x => x.b === s.b).indexOf(s), l = [];
+  s.parts.forEach((p, i) => p.qs.forEach((q, k) => {
+    const v = (TRONC[s.b][q.id] || []).filter(x => !x[5] || (q.lib || []).includes(x[5])), z = EPREUVE[s.id].filter(x => x[0] === q.id).map(x => x.slice(1));
+    if (!z.length && v.length) z.push(v[n % v.length]);
+    if (s.syl && q.id === OUORDRE[s.b]) z.push(['O', s.syl.length > 1 ? 'Remettez le raisonnement clé du sujet dans l’ordre.' : 'Remettez le syllogisme du sujet dans l’ordre.', (s.syl.length > 2 ? s.syl.flatMap(([M, , C]) => [M, C]) : s.syl.flat()).map(texte),
+      s.syl.length > 1 ? 'La règle, puis les faits, puis la conclusion. Chaque conclusion sert ensuite au raisonnement suivant.' : 'La majeure donne la règle, la mineure y rapporte les faits, la conclusion répond au problème.']);
+    z.forEach(x => l.push({ s, p: i, k, e: q, q: x }));
+  }));
+  return l;
+}
+const lancerEpreuve = s => { const liste = epreuve(s); S.run = { cle: cleQ(s), s, liste, i: 0, rep: [], sel: [], ok: false, mel: liste.map(x => brasser(x.q)) }; };
+/* Note sur 20 : une question vaut un point ; dans une épreuve, chaque consigne garde son poids, celui du temps conseillé. */
+function noteRun(r, l = items(r)) {
+  if (!r.s) return 20 * r.rep.filter(Boolean).length / l.length;
+  const g = {}; l.forEach((x, i) => { const y = g[x.e.id] = g[x.e.id] || { m: x.e.m, n: 0, t: 0 }; y.t++; if (r.rep[i]) y.n++; });
+  const v = Object.values(g); return 20 * v.reduce((a, y) => a + y.m * y.n / y.t, 0) / v.reduce((a, y) => a + y.m, 0);
+}
+function lancerQcm(cle, l) { S.run = { cle, cas: l.map(c => c.id), i: 0, rep: [], sel: [], ok: false, mel: l.flatMap(c => c.qs.map(brasser)) }; location.hash = 'qcm-serie'; }
 const titreSerie = k => k.endsWith('x') ? `Bloc ${k[1]}, cas au hasard` : `Bloc ${k[1]}, ${NIVEAUX[k[3]].t.toLowerCase()}`;
-V.qcm = () => `<h1>QCM</h1><p class="lead">Des cas courts, traités dans l'ordre du raisonnement : qualifier, poser le problème, trouver la règle, appliquer, conclure, décider. La correction s'affiche après chaque réponse, la note à la fin.</p>
+V.qcm = () => `<h1>QCM</h1><p class="lead">Des cas courts, traités dans l'ordre du raisonnement : qualifier, poser le problème, trouver la règle, appliquer, conclure, décider. La correction s'affiche après chaque réponse, la note à la fin. Pour un QCM sur une épreuve entière, <a href="#sujets">choisissez un sujet</a>.</p>
 ${BLOCS.map(b => `<h2>Bloc ${b.n} : ${b.t.toLowerCase()}</h2>${[1, 2, 3].map(n => { const l = QCM.filter(c => c.b === b.n && c.niv === n), h = S.notes[`b${b.n}n${n}`]; return `<div class="sujet"><div>${pill(n)}<h3>${l.map(c => c.t).join(' ; ')}</h3><p class="etat">${l.reduce((a, c) => a + c.qs.length, 0)} questions. ${h ? `Dernière note : <b>${n20(h[h.length - 1].n)}</b>, meilleure : ${n20(Math.max(...h.map(x => x.n)))}` : 'Pas encore faite'}</p></div><button data-serie="b${b.n}n${n}">${h ? 'Refaire' : 'Commencer'}</button></div>`; }).join('')}<div class="row"><button data-serie="b${b.n}x">Deux cas au hasard, tous niveaux</button></div>`).join('')}`;
+function poser(r, l) {
+  const { q } = l[r.i], [ref, enonce, opts, exp, nb = 1] = q, ord = ref === 'O', bon = r.ok && juste(q, r.sel);
+  return `<h2 id="enonce">${enonce}</h2><p class="mut">${ord ? 'Touchez les étapes dans le bon ordre. Touchez-en une à nouveau pour la retirer.' : nb > 1 ? `${nb} réponses attendues.` : 'Une seule réponse.'}</p>
+  <div class="opts" role="group" aria-labelledby="enonce">${r.mel[r.i].map(x => { const p = r.sel.indexOf(x), s = sol(q), cl = !r.ok ? '' : ord ? (r.sel[x] === x ? 'vrai' : 'faux') : s.includes(x) ? 'vrai' : p >= 0 ? 'faux' : '';
+    return `<button data-o="${x}" class="${cl}" aria-pressed="${p >= 0}" ${r.ok ? 'disabled' : ''}><b>${ord ? (r.ok ? x + 1 : p >= 0 ? p + 1 : '') : p >= 0 ? '✓' : ''}</b><span>${opts[x]}${r.ok && ord && r.sel[x] !== x ? ` <i>(vous : ${r.sel.indexOf(x) + 1})</i>` : ''}${r.ok && !ord && s.includes(x) ? ' <i>(bonne réponse)</i>' : ''}</span></button>`; }).join('')}</div>
+  ${r.ok ? `<div class="exp" role="status"><b>${bon ? 'Juste.' : 'À revoir.'}</b> ${exp}</div><button class="go" data-a="suite">${r.i + 1 < l.length ? 'Question suivante' : 'Voir ma note'}</button>` : `<button class="go" data-a="valider" ${r.sel.length === (ord ? opts.length : nb) ? '' : 'disabled'}>Valider</button>`}`;
+}
 V.serie = () => {
   const r = S.run; if (!r) return V.qcm();
   const l = items(r); if (r.i >= l.length) return fin(r, l);
-  const { c, q, i } = l[r.i], [ref, enonce, opts, exp, nb = 1] = q, ord = ref === 'O', bon = r.ok && juste(q, r.sel);
+  const { c, q } = l[r.i], ref = q[0];
   return `<div class="qcm"><p class="mut">${titreSerie(r.cle)}. Question ${r.i + 1} sur ${l.length}</p><div class="prog"><i style="width:${100 * r.i / l.length}%"></i></div>
   <h1>${c.t}</h1><div class="faits">${pill(c.niv)}<p>${c.f}</p></div>
   <ol class="fil" aria-label="Étape du raisonnement">${Object.entries(REFLEXES).filter(([k]) => c.qs.some(x => x[0] === k)).map(([k, t]) => `<li ${k === ref ? 'aria-current="step"' : ''}>${t}</li>`).join('')}</ol>
-  <h2 id="enonce">${enonce}</h2><p class="mut">${ord ? 'Touchez les étapes dans le bon ordre. Touchez-en une à nouveau pour la retirer.' : nb > 1 ? `${nb} réponses attendues.` : 'Une seule réponse.'}</p>
-  <div class="opts" role="group" aria-labelledby="enonce">${r.mel[r.i].map(x => { const p = r.sel.indexOf(x), s = sol(q), cl = !r.ok ? '' : ord ? (r.sel[x] === x ? 'vrai' : 'faux') : s.includes(x) ? 'vrai' : p >= 0 ? 'faux' : '';
-    return `<button data-o="${x}" class="${cl}" aria-pressed="${p >= 0}" ${r.ok ? 'disabled' : ''}><b>${ord ? (r.ok ? x + 1 : p >= 0 ? p + 1 : '') : p >= 0 ? '✓' : ''}</b><span>${opts[x]}${r.ok && ord && r.sel[x] !== x ? ` <i>(vous : ${r.sel.indexOf(x) + 1})</i>` : ''}${r.ok && !ord && s.includes(x) ? ' <i>(bonne réponse)</i>' : ''}</span></button>`; }).join('')}</div>
-  ${r.ok ? `<div class="exp" role="status"><b>${bon ? 'Juste.' : 'À revoir.'}</b> ${exp}</div><button class="go" data-a="suite">${r.i + 1 < l.length ? 'Question suivante' : 'Voir ma note'}</button>` : `<button class="go" data-a="valider" ${r.sel.length === (ord ? opts.length : nb) ? '' : 'disabled'}>Valider</button>`}</div>`;
+  ${poser(r, l)}</div>`;
 };
 function fin(r, l) {
-  const n = 20 * r.rep.filter(Boolean).length / l.length, par = {};
+  const n = noteRun(r, l), par = {}, s = r.s;
   l.forEach((x, i) => { const p = par[x.q[0]] = par[x.q[0]] || [0, 0]; p[1]++; if (r.rep[i]) p[0]++; });
   const faible = Object.entries(par).filter(([, p]) => p[0] < p[1]).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1])[0];
-  const conseil = { Q: 'Avant toute règle, nommez les personnes, l’acte et l’événement.', P: 'Écrivez la question sans nom propre, en y mettant la difficulté du cas.', M: 'Cherchez la règle spéciale, puis ses conditions et ses exceptions. Les fiches vous y aident.', m: 'Prenez les conditions une par une et mettez un fait en face de chacune.', C: 'Répondez exactement à la question posée, avec une conséquence.', I: 'Demandez-vous ce qu’il faut savoir d’abord, puis reportez cette conclusion dans la mineure suivante.', S: 'Comparez les options selon le délai, le coût et l’objectif du client.', O: 'Refaites le plan à voix haute : faits, qualification, problème, règle, application, conclusion, conseil.' };
+  const conseil = { Q: 'Avant toute règle, nommez les personnes, l’acte et l’événement.', P: 'Écrivez la question sans nom propre, en y mettant la difficulté du cas.', M: 'Cherchez la règle spéciale, puis ses conditions et ses exceptions. Les fiches vous y aident.', m: 'Prenez les conditions une par une et mettez un fait en face de chacune.', C: 'Répondez exactement à la question posée, avec une conséquence.', I: 'Demandez-vous ce qu’il faut savoir d’abord, puis reportez cette conclusion dans la mineure suivante.', S: 'Comparez les options selon le délai, le coût et l’objectif du client.', R: 'Écrivez pour votre lecteur : qui fait quoi, quand, avec quelle preuve.', O: 'Refaites le plan à voix haute : faits, qualification, problème, règle, application, conclusion, conseil.' };
   const err = l.filter((_, i) => !r.rep[i]);
-  return `<h1>Votre note : ${n20(n)}</h1><p class="lead">${titreSerie(r.cle)}. ${r.rep.filter(Boolean).length} bonnes réponses sur ${l.length}. ${avis(n)}.</p>
+  return `<h1>Votre note : ${n20(n)}</h1><p class="lead">${s ? `${esc(s.t)}, en QCM` : titreSerie(r.cle)}. ${r.rep.filter(Boolean).length} bonnes réponses sur ${l.length}. ${avis(n)}.</p>
+  ${s ? `<h2>Partie par partie</h2>${s.parts.map((p, i) => { const z = l.map((x, j) => x.p === i ? j : -1).filter(j => j >= 0), v = z.filter(j => r.rep[j]).length; return `<div class="comp"><span>Partie ${i + 1} : ${p.t}</span><span class="niv ${v / z.length >= .5 ? 'ok' : 'ko'}">${v}/${z.length}</span></div>`; }).join('')}<p class="mut">Chaque question de l'épreuve pèse selon son temps conseillé, comme dans la note de la rédaction.</p>` : ''}
   <div class="bilan"><h3>Vos réflexes</h3>${Object.entries(REFLEXES).filter(([k]) => par[k]).map(([k, t]) => `<div class="comp"><span>${t}</span><span class="niv ${par[k][0] / par[k][1] >= .5 ? 'ok' : 'ko'}">${par[k][0]}/${par[k][1]}</span></div>`).join('')}</div>
-  ${faible ? `<p><b>Priorité : ${REFLEXES[faible[0]].toLowerCase()}.</b> ${conseil[faible[0]]}</p>` : '<p><b>Sans faute.</b> Passez au niveau supérieur ou rédigez un sujet complet.</p>'}
-  ${err.length ? `<h2>À revoir</h2>${err.map(({ c, q }) => `<details><summary>${q[1]}</summary><div><p class="mut">${c.t}. ${c.f}</p>${q[0] === 'O' ? `<ol>${q[2].map(x => `<li>${x}</li>`).join('')}</ol>` : `<p><b>${sol(q).map(x => q[2][x]).join(' ; ')}</b></p>`}<p>${q[3]}</p></div></details>`).join('')}` : ''}
-  <div class="row" style="margin-top:20px"><button class="go" data-serie="${r.cle}">Refaire une série</button><a class="btn" href="#qcm">Choisir un autre QCM</a><button data-a="versujets" data-bloc="${r.cle[1]}">Voir les sujets du bloc ${r.cle[1]}</button></div>`;
+  ${faible ? `<p><b>Priorité : ${REFLEXES[faible[0]].toLowerCase()}.</b> ${conseil[faible[0]]}</p>` : `<p><b>Sans faute.</b> ${s ? 'Vous tenez le raisonnement : rédigez maintenant ce sujet.' : 'Passez au niveau supérieur ou rédigez un sujet complet.'}</p>`}
+  ${err.length ? `<h2>À revoir</h2>${err.map(({ c, q, p }) => `<details><summary>${q[1]}</summary><div><p class="mut">${s ? `Partie ${p + 1} : ${s.parts[p].t}` : `${c.t}. ${c.f}`}</p>${q[0] === 'O' ? `<ol>${q[2].map(x => `<li>${x}</li>`).join('')}</ol>` : `<p><b>${sol(q).map(x => q[2][x]).join(' ; ')}</b></p>`}<p>${q[3]}</p></div></details>`).join('')}` : ''}
+  <div class="row" style="margin-top:20px">${s ? `<a class="btn go" href="#sujet-${s.id}">Rédiger ce sujet</a><a class="btn" href="#corrige-${s.id}">Lire le corrigé</a><button data-a="refaire">Refaire ce QCM</button><button data-a="versujets" data-bloc="${s.b}">Voir les sujets du bloc ${s.b}</button></div>` : `<button class="go" data-serie="${r.cle}">Refaire une série</button><a class="btn" href="#qcm">Choisir un autre QCM</a><button data-a="versujets" data-bloc="${r.cle[1]}">Voir les sujets du bloc ${r.cle[1]}</button></div>`}`;
 }
+/* Épreuve en QCM : les documents restent à côté, seule la question change. */
+const barreQ = r => { const l = r.liste, p = l[r.i].p; return `<b>Question ${r.i + 1} sur ${l.length}</b><ol class="parts" aria-label="Parties de l'épreuve">${r.s.parts.map((x, i) => `<li class="${l.every((y, j) => y.p !== i || j < r.i) ? 'fait' : ''}" ${i === p ? 'aria-current="step"' : ''} title="Partie ${i + 1} : ${esc(x.t)}">${i + 1}</li>`).join('')}</ol>`; };
+const zoneQ = r => { const { s, p, k, e, q } = r.liste[r.i], P = s.parts[p]; return `<div class="prog"><i style="width:${100 * r.i / r.liste.length}%"></i></div><h2 class="pq">Partie ${p + 1}. ${P.t}</h2>
+  <details class="consigne"><summary>Consigne de l'épreuve${P.qs.length > 1 ? `, question ${k + 1}` : ''}</summary><div>${P.intro ? `<p>${P.intro}</p>` : ''}${e.q}</div></details><p class="reflexe">${REFLEXES[q[0]]}</p>${poser(r, r.liste)}`; };
+V.epreuve = s => {
+  if (!S.run || S.run.s !== s) lancerEpreuve(s);
+  const r = S.run; if (r.i >= r.liste.length) return `<div class="qcm note">${fin(r, r.liste)}</div>`;
+  return `<h1 class="petit">${esc(s.t)}</h1><div class="barre"><div id="qb">${barreQ(r)}</div><span class="sp"></span><button class="voir-docs" data-a="docs">Documents</button></div>
+  <div class="epreuve">${volet(s, 'Revenir à la question')}<div class="qcm" id="qz">${zoneQ(r)}</div></div>`;
+};
 
 /* --- rendu --- */
 let cur = {};
@@ -197,25 +239,27 @@ const compter = () => { const r = '/' + (cur.v === 'accueil' ? '' : cur.v); if (
 function rendre() {
   const h = decodeURIComponent(location.hash.slice(1)) || 'accueil';
   if (/^partie\d$/.test(h) || h === 'vue') return;
-  const m = h.match(/^(sujet|corrige)-(.+)$/), s = m && sujet(m[2]);
+  const m = h.match(/^(sujet|corrige|epreuve)-(.+)$/), s = m && sujet(m[2]);
   if (cur.s && cur.s !== s) {
     if (enjeu() && !confirm('Quitter ce sujet ? Votre copie sera effacée : rien n’est enregistré.')) return history.replaceState(null, '', `#${cur.v}-${cur.s.id}`);
     S.copies = {};
   }
   arreter();
-  if (h !== 'qcm-serie') S.run = null; if (h !== 'cartes') { S.sues = []; ratees = []; } if (h !== 'clauses') S.clauses = {};
-  cur = s ? { v: m[1], s } : { v: h === 'qcm-serie' ? 'serie' : V[h] && !['sujet', 'corrige', 'serie'].includes(h) ? h : 'accueil' };
+  if (h !== 'qcm-serie' && !(m && m[1] === 'epreuve' && S.run && S.run.s === s)) S.run = null; if (h !== 'cartes') { S.sues = []; ratees = []; } if (h !== 'clauses') S.clauses = {};
+  cur = s ? { v: m[1], s } : { v: h === 'qcm-serie' ? 'serie' : V[h] && !['sujet', 'corrige', 'serie', 'epreuve'].includes(h) ? h : 'accueil' };
   if (cur.v !== 'cartes') vu = false;
   dessiner(); scrollTo({ top: 0, behavior: 'instant' }); compter();
 }
 function dessiner() {
-  const el = $('#vue'), s = cur.s;
-  el.className = cur.v === 'sujet' && lus(s.id).etat !== 'vide' ? 'large' : '';
+  const el = $('#vue'), s = cur.s, r = S.run;
+  if (cur.v === 'epreuve' && $('#qz') && r && r.s === s && r.i < r.liste.length) { $('#qb').innerHTML = barreQ(r); $('#qz').innerHTML = zoneQ(r); return; }
+  el.className = cur.v === 'epreuve' || cur.v === 'sujet' && lus(s.id).etat !== 'vide' ? 'large' : '';
   const calme = el.className === 'large', maison = cur.v === 'accueil', leg = cur.v === 'serie' && S.run ? legende() : '';
   document.body.classList.remove('imprime'); document.body.dataset.page = calme ? 'epreuve' : cur.v;
   el.innerHTML = calme || maison ? V[cur.v](s) : `<div class="fen">${leg}</div><div class="feuille">${V[cur.v](s)}</div>`;
   $('#nav').innerHTML = PAGES.map(([p, t]) => `<a href="#${p}" ${p === (s ? 'sujets' : cur.v === 'serie' ? 'qcm' : cur.v) ? 'aria-current="page"' : ''}>${t}</a>`).join('');
   if (cur.v === 'sujet' && lus(s.id).etat !== 'vide') { doc(-1); temps(); puces(); }
+  if (cur.v === 'epreuve' && $('#doc')) doc(-1);
   if (cur.v === 'corrige') bilan();
   majCompteurs(); trois();
 }
@@ -274,7 +318,8 @@ addEventListener('click', e => {
     case 'imprimercorrige': imprimer(1); break;
     case 'hasard': { const l = choix(), n = l.filter(s => !S.bilans[s.id]), z = melange(n.length ? n : l)[0]; if (z) location.hash = 'sujet-' + z.id; else dire('Aucun sujet dans cette sélection'); break; }
     case 'valider': { const r = S.run; r.ok = true; r.rep[r.i] = juste(items(r)[r.i].q, r.sel); dessiner(); $('[data-a=suite]').focus({ preventScroll: true }); $('.exp').scrollIntoView({ block: 'nearest' }); break; }
-    case 'suite': { const r = S.run, t = items(r).length; r.i++; r.sel = []; r.ok = false; if (r.i === t) { const h = S.notes[r.cle] = S.notes[r.cle] || []; h.push({ n: 20 * r.rep.filter(Boolean).length / t, d: Date.now() }); if (h.length > 20) h.shift(); } dessiner(); scrollTo({ top: 0, behavior: 'instant' }); $('#vue').focus({ preventScroll: true }); break; }
+    case 'suite': { const r = S.run, t = items(r).length; r.i++; r.sel = []; r.ok = false; if (r.i === t) { const h = S.notes[r.cle] = S.notes[r.cle] || []; h.push({ n: noteRun(r), d: Date.now() }); if (h.length > 20) h.shift(); } dessiner(); scrollTo({ top: 0, behavior: 'instant' }); $('#vue').focus({ preventScroll: true }); break; }
+    case 'refaire': S.run = null; dessiner(); scrollTo({ top: 0, behavior: 'instant' }); $('#vue').focus({ preventScroll: true }); break;
     case 'versujets': S.f = { b: +d.bloc, n: 0 }; location.hash = 'sujets'; break;
     case 'imprimer': imprimer(); break;
     case 'debut': c.etat = 'cours'; dessiner(); lancer(); scrollTo({ top: 0, behavior: 'instant' }); break;

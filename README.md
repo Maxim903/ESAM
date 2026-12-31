@@ -1,6 +1,6 @@
 # Prépa Certif Esam
 
-Site d'entraînement au titre RNCP40682 : 68 sujets (10 à 24 par bloc, dont, pour chacun des blocs 2 et 3, 6 examens blancs complets et 8 versions de l'épreuve classées de la moins dense à la plus dense), trois niveaux de complexité, QCM, corrigés et notes sur 20.
+Site d'entraînement au titre RNCP40682 : 68 sujets (10 à 24 par bloc, dont, pour chacun des blocs 2 et 3, 6 examens blancs complets et 8 versions de l'épreuve classées de la moins dense à la plus dense), trois niveaux de complexité, corrigés et notes sur 20. Chaque sujet se traite au choix en rédaction ou en QCM.
 Site statique, sans installation ni compilation : ouvrir `index.html`.
 
 ## Héberger sur Vercel
@@ -14,6 +14,7 @@ Site statique, sans installation ni compilation : ouvrir `index.html`.
 - `data/bloc1.js` à `data/bloc4.js` (et `bloc2b.js`, `bloc3b.js`, puis `blancs2.js` et `blancs3.js` pour les examens blancs complets, `versions2.js` et `versions3.js` pour les versions 1 à 8) : sujets et corrigés, un point par ligne `Critère | développement`
 - `data/niveaux.js` : niveaux de complexité et raisonnements clés
 - `data/qcm.js` : QCM par cas ; les bonnes réponses sont écrites en premier et mélangées à l'affichage
+- `data/epreuves1.js` à `data/epreuves4.js` : QCM de chaque sujet, consigne par consigne ; `TRONC` contient les questions de méthode utilisées quand un sujet n'en a pas pour une consigne
 - `data/ressources.js` : méthode, clauses, fiches, cartes, nouveautés
 - `js/app.js`, `css/style.css` : fonctionnement et apparence
 - `pdf/` : recueils à télécharger, produits par `node src/pdf.js` (avec Playwright) ; à relancer après toute modification d'un sujet, d'un corrigé ou de la mise en page
@@ -27,6 +28,6 @@ Après une modification de `src/scene.js`, régénérer `js/scene.js` dans un do
 NODE_PATH=./node_modules npx esbuild chemin/vers/src/scene.js --bundle --minify --format=iife --target=es2020 --legal-comments=eof --outfile=chemin/vers/js/scene.js
 ```
 
-Le site n'enregistre rien dans le navigateur : quitter une épreuve, une série de QCM ou une séance de cartes l'efface, et les notes disparaissent à la fermeture de la page.
+Le site n'enregistre rien dans le navigateur : quitter une épreuve, un QCM ou une séance de cartes l'efface, et les notes disparaissent à la fermeture de la page.
 Les sujets sont fictifs et non officiels. Les réponses ne sont ni enregistrées ni envoyées.
 Les visites sont comptées par rubrique, de façon anonyme, avec Vercel Web Analytics (à activer dans l'onglet Analytics du projet, puis redéployer).
