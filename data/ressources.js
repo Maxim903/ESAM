@@ -24,21 +24,6 @@ window.METHODE = [
   [`Six erreurs qui coûtent cher`, `<ul><li>Réciter le cours sans citer un document.</li><li>Appliquer la règle de la SARL à une SAS.</li><li>Oublier l'associé unique après un rachat à 100 %.</li><li>Écrire que le logiciel d'un indépendant appartient au client parce qu'il l'a payé.</li><li>Dire qu'une clause limitative est toujours nulle : elle est valable par principe.</li><li>Invoquer Sapin II (article 17) sans vérifier les deux seuils.</li></ul>`]
 ];
 
-window.NOUVEAU = [
-  [`Juristes d'entreprise`, `Loi n° 2026-122 du 23 février 2026 : certaines consultations deviennent <b>confidentielles</b>, sous conditions. Décrets de novembre 2026 ; vérifiez la date d'effet, au plus tard le 1er février 2027.`],
-  [`Vente en ligne`, `Depuis le <b>19 juin 2026</b>, une fonction de rétractation en ligne est obligatoire (art. L. 221-21 C. conso.).`],
-  [`Bail commercial`, `Loi du 26 mai 2026 : paiement mensuel à la demande de certains locataires et garanties limitées à un trimestre de loyer (art. L. 145-32-1 C. com.).`],
-  [`Entretien de parcours`, `Loi du 24 octobre 2025 : il remplace l'entretien professionnel, dans l'année d'embauche puis tous les <b>quatre ans</b>.`],
-  [`Transparence des salaires`, `La directive devait être transposée le 7 juin 2026. Un projet de loi a été présenté en septembre ; adoption non trouvée à fin décembre 2026.`],
-  [`Cession d'entreprise`, `Loi n° 2026-403 du 26 mai 2026 : information préalable des salariés ramenée de deux mois à <b>un mois</b>, amende civile plafonnée à 0,5 % du prix (2 % auparavant).`],
-  [`Concentrations`, `Même loi : seuils de notification portés à <b>250 M€</b> (total mondial) et <b>80 M€</b> (en France, pour deux entreprises au moins), depuis septembre 2026.`],
-  [`Cybersécurité`, `Loi n° 2026-1234 du 23 décembre 2026 : la directive NIS 2 est transposée. Des décrets d'application sont encore attendus.`],
-  [`Intelligence artificielle`, `Règlement « omnibus » de juillet 2026 : obligations « haut risque » reportées au <b>2 décembre 2027</b> (annexe III) et au 2 août 2028 (produits réglementés). Transparence applicable depuis août 2026.`],
-  [`Violation de données`, `Le passage à 96 heures est <b>seulement proposé</b> : le délai reste de 72 heures.`],
-  [`Produits défectueux`, `La directive (UE) 2024/2853 inclut les logiciels. L'échéance du 9 décembre 2026 est passée sans transposition française complète : les articles 1245 et suivants du Code civil restent la référence.`],
-  [`Modes amiables`, `Décret n° 2025-660 du 18 juillet 2025 : médiation et conciliation recodifiées aux articles 1528 et suivants CPC.`]
-];
-
 window.CLAUSES = [
   { id: 'cession-pi', b: 2, t: `Cession de droits de propriété intellectuelle`, w: `Un indépendant ou un stagiaire a participé au logiciel, au logo ou à l'interface.`,
     x: `<p><b>Article X. Cession des droits de propriété intellectuelle</b></p><p>X.1 Le Prestataire cède à titre exclusif à la Société l'ensemble des droits patrimoniaux attachés aux créations réalisées au titre du Contrat, notamment le code source, le code objet, la documentation et les interfaces (les « Créations »).</p><p>X.2 Les droits cédés comprennent : (a) le droit de reproduction, permanente ou provisoire, sur tout support ; (b) le droit de représentation, par tout moyen de communication ; (c) le droit d'adaptation, de traduction, de modification et de correction ; (d) le droit de distribution, de location et de mise sur le marché.</p><p>X.3 La cession est consentie pour toute exploitation commerciale ou interne des Créations, pour le monde entier et pour la durée légale de protection des droits.</p><p>X.4 En contrepartie, la Société verse au Prestataire la somme forfaitaire de [montant] € HT, distincte du prix de la prestation.</p><p>X.5 Le Prestataire garantit la jouissance paisible des droits cédés, déclare les composants sous licence libre utilisés et remet l'intégralité du code source à la signature.</p>`,

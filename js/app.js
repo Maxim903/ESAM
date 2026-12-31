@@ -76,8 +76,8 @@ const V = {};
 V.accueil = () => {
   const bloc = (EPREUVES.find(e => !passe(e)) || EPREUVES[1]).b;
   const next = SUJETS.find(s => s.b === bloc && !S.bilans[s.id]) || SUJETS[0], n = CARTES.length;
-  return `<section class="hall"><div class="dire"><h1>Entrez dans la bibliothèque du juriste d'affaires.</h1>
-  <p>Soixante-huit sujets, dont douze examens blancs complets et seize versions de l'épreuve graduées de 1 à 8, pour préparer le titre RNCP40682, et ${MATIERES.length} matières avec chacune un cours, un cas d'une heure et dix questions. Chaque sujet se traite au choix en rédaction ou en QCM. Saisissez un code pour ouvrir son bloc.</p>
+  return `<section class="hall"><div class="dire"><h1>Préparez votre certification de juriste d'affaires.</h1>
+  <p>Tout pour réviser les quatre blocs du titre RNCP40682 : ${MATIERES.length} cours, ${SUJETS.length} sujets corrigés, dont douze examens blancs, et des QCM notés. Choisissez un bloc pour voir ses sujets.</p>
   <div class="row"><a class="btn jaune" href="#sujet-${next.id}">Composer : ${esc(next.t.replace('Épreuve blanche ESAM : ', ''))}</a><a class="btn ghost" href="#epreuve-${next.id}">Le faire en QCM</a><a class="btn ghost" href="#cours">Lire les cours</a><a class="btn ghost" href="#qcm">QCM par bloc et par matière</a><a class="btn ghost" href="#cartes">Réviser ${n} cartes</a></div>
   <div class="codes" role="group" aria-label="Ouvrir un bloc">${BLOCS.map(b => `<button class="b${b.n}" data-bl="${b.n}">Bloc ${b.n}</button>`).join('')}</div></div><div class="fen"></div></section>
   <div class="feuille"><div class="ech"><h2>Prochaines échéances</h2>${EPREUVES.map((e, i) => `<div class="ec e${i + 1}"><h3>${e.t}</h3><p>${e.l}</p><div class="cpt" role="timer" aria-label="Temps restant, ${e.t}" data-cpt="${i}"></div></div>`).join('')}</div>
@@ -87,8 +87,13 @@ V.accueil = () => {
     const moy = l => l.length ? n20(l.reduce((a, x) => a + x, 0) / l.length) : 'pas encore';
     return `<details><summary>Bloc ${b.n} : ${ok} compétence${ok > 1 ? 's' : ''} sur ${k.length} acquise${ok > 1 ? 's' : ''}</summary><div><p>Moyenne des sujets : <b>${moy(no)}</b>. Moyenne des QCM : <b>${moy(qn)}</b>.</p>${k.map(x => `<div class="comp"><span>${COMP[x]}</span>${badge(dernier(x))}</div>`).join('')}</div></details>`; }).join('')}
   ${(() => { const n = MATIERES.flatMap(m => m.comp.map((_, i) => S.acquis[`x${m.id}c${i}`])).filter(x => 'ABC'.includes(x || '-')).length; return `<details><summary>Matières : ${n} compétence${n > 1 ? 's' : ''} sur ${3 * MATIERES.length} acquise${n > 1 ? 's' : ''}</summary><div>${MATIERES.map(m => `<h4>${m.t}</h4>${compMat(m)}`).join('')}</div></details>`; })()}</div>
-  <h2>Ce qui a changé récemment</h2><p class="mut">Des cours plus anciens peuvent donner l'état antérieur du droit.</p>
-  <dl class="news">${NOUVEAU.map(([t, x]) => `<dt>${t}</dt><dd>${x}</dd>`).join('')}</dl></div>`;
+  <h2>Par où commencer ?</h2><p class="mut">Un parcours simple pour préparer un bloc, de la règle de droit à l'épreuve complète.</p>
+  <ol class="parcours">${[['cours', 'Apprendre les règles', `Ouvrez les cours des matières du bloc et commencez par les règles à cinq étoiles.`, 'Lire les cours'],
+    ['qcm', 'Vérifier ce que vous savez', `Dix questions par matière, puis des cas courts par bloc, avec une correction après chaque réponse.`, 'Faire un QCM'],
+    ['methode', 'Revoir la méthode', `Comment lire un sujet, construire le raisonnement et rédiger pour votre lecteur.`, 'Voir la méthode'],
+    ['sujets', 'Vous entraîner sur un sujet', `Commencez par un cas d'une heure, puis passez à une épreuve de quatre heures. Rédigez, ou répondez en QCM.`, 'Choisir un sujet'],
+    ['pdf', 'Finir par un examen blanc', `Téléchargez un sujet complet, composez dans les conditions du jour J, puis comparez avec le corrigé.`, 'Télécharger les PDF'],
+    ['cartes', 'Garder les règles en mémoire', `Quelques cartes par jour jusqu'à l'épreuve, avec les fiches pour retrouver l'article à citer.`, 'Réviser les cartes']].map(([h, a, x, l]) => `<li><div><h3>${a}</h3><p>${x}</p></div><a class="btn" href="#${h}">${l}</a></li>`).join('')}</ol></div>`;
 };
 const rang = s => s.ver ? 2 : s.eb ? 1 : 0;
 const dense = s => `${s.docs.length} annexe${s.docs.length > 1 ? 's' : ''}, ${Math.round(mots(texte([s.ctx, ...s.docs.map(d => d.join(' '))].join(' '))) / 10) * 10} mots à lire. Matières : ${s.mat.join(', ').toLowerCase()}.`;

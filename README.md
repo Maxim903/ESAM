@@ -18,7 +18,7 @@ Site statique, sans installation ni compilation : ouvrir `index.html`.
 - `data/matieres1.js` à `data/matieres4.js` : par matière, compétences, dix questions et un cas (le format est décrit en tête du premier fichier)
 - `data/cours1.js` à `data/cours3.js` : par matière, résumé, plan, règles `étoiles | titre | explication | textes`, passerelles vers les autres matières et les sujets ; `PARTIES` associe chaque partie d'épreuve à ses matières. Les liens « Où retrouver cette règle » se calculent à partir des articles cités
 - `data/lois.js` : résumé d'une ligne par article ; l'annexe « Articles de loi » de chaque sujet reprend les articles cités dans son corrigé. Ajouter ici tout nouvel article cité
-- `data/ressources.js` : méthode, clauses, fiches, cartes, nouveautés
+- `data/ressources.js` : méthode, clauses, fiches, cartes
 - `js/app.js`, `css/style.css` : fonctionnement et apparence
 - `pdf/` : recueils à télécharger, produits par `node src/pdf.js` (avec Playwright) ; à relancer après toute modification d'un sujet, d'un corrigé, d'un cours ou de la mise en page
 - `img/` : logo du site
