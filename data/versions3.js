@@ -6,10 +6,10 @@
     const long = v.no > 4; p[0].qs[0].m = 40; p[0].qs.push({ id: 'p1q2', c: 'b3c1', m: long ? 30 : 20, q: `<b>Question transversale.</b> ${v.tq} Vous présenterez un raisonnement complet : règle, application aux faits, conclusion${v.ch.length > 1 ? ', en reliant les étapes entre elles' : ''}, puis conseil.`, k: [...etapes(v.ch), `Conseil | ${v.cs}`] });
     p[1].qs[0].m = long ? 60 : 65; if (long) p[3].qs[0].m = 30;
     SUJETS.push({ id: 'b3-v' + v.no, b: 3, ver: v.no, niv: v.niv, t: `Version ${v.no} : ${v.t}`, sect: v.sect, op: v.op, mat: v.mat, diff: v.diff, docs: v.docs, parts: p,
-      ctx: P(...v.ctx, `La direction souhaite renforcer la conformité des pratiques internes et limiter les risques contentieux.`, `Vous intervenez en qualité de juriste d'entreprise chargé d'analyser les risques et de proposer des solutions juridiques et organisationnelles adaptées.`, `<b>Le sujet comprend quatre parties et ${NB[v.no]} documents.</b>`) }); };
+      ctx: P(...v.ctx, `La direction souhaite renforcer la conformité des pratiques internes et limiter les risques contentieux.`, `Vous intervenez en qualité de juriste d'entreprise chargé d'analyser les risques et de proposer des solutions juridiques et organisationnelles adaptées.`, `<b>Le sujet comprend quatre parties et ${NB[v.no]} annexes.</b>`) }); };
 
   add({ no: 1, niv: 1, nom: `LUNÉLIO`, t: `Lunélio`, adv: `la société VISIOTEX`, sect: `Optique en ligne`, op: `Fuite de données et fournisseur défaillant`, mat: [`Données personnelles`, `Contrats`],
-    diff: `Documents courts, faits explicites, un seul raisonnement à mener.`,
+    diff: `Annexes courtes, faits explicites, un seul raisonnement à mener.`,
     ctx: [`La société LUNÉLIO vend des lunettes en ligne. Elle connaît une croissance rapide, mais des incidents récents ont révélé des fragilités dans son organisation.`],
     docs: [
       D(`Situation générale de l'entreprise`, `LUNÉLIO emploie 24 salariés. Elle conserve les ordonnances de ses clients et confie son site à un prestataire informatique, sans contrat écrit. Aucun registre des traitements n'existe.`),
@@ -153,7 +153,7 @@
     i: [`Tableau des délais | Une ligne par obligation : événement déclencheur, heure de départ, échéance, destinataire, preuve. Il s'ouvre dès la première alerte.`, `Week-end | L'attaque a eu lieu un jeudi, la réunion le lundi : une astreinte aurait permis de respecter les trois délais de 72 heures, tous échus le dimanche.`, `Mode dégradé | Contrôle humain à deux personnes sur chaque dosage manuel.`] });
 
   add({ no: 8, niv: 3, nom: `ORIENTIS`, t: `Orientis`, adv: `le distributeur américain HARTWELL STORES`, sect: `Groupe textile international`, op: `Vigilance, demande de preuves américaine, corruption et litige mondial`, mat: [`Devoir de vigilance`, `Droit international`, `Droit pénal des affaires`, `Données personnelles`, `Consommation`, `Droit du travail`, `Contrats`, `Intelligence artificielle`],
-    diff: `Huit documents et des obligations qui s'opposent : obéir à l'une peut violer l'autre.`,
+    diff: `Huit annexes et des obligations qui s'opposent : obéir à l'une peut violer l'autre.`,
     ctx: [`La société ORIENTIS est la société mère française d'un groupe de vêtements présent dans vingt-six pays. L'entreprise connaît une croissance rapide.`, `Un reportage, un litige aux États-Unis et un signalement interne ont révélé, en quelques semaines, des fragilités importantes dans l'organisation du groupe.`, `Le comité de direction se réunit le 12 avril 2027. Il attend une analyse complète, un ordre de priorité et une position commune pour toutes les filiales.`],
     docs: [
       D(`Situation générale de l'entreprise`, `ORIENTIS emploie, avec ses filiales françaises, 6 200 salariés en France et 21 000 dans le monde. Son chiffre d'affaires est de 1,1 milliard d'euros. Le groupe :`, [`achète 60 % de ses vêtements à 340 ateliers, au Bangladesh, en Turquie et en Éthiopie ;`, `publie chaque année un « plan de vigilance » de deux pages, identique depuis 2022 ;`, `utilise un logiciel d'intelligence artificielle qui classe les candidatures et propose des sanctions disciplinaires ;`, `conserve tous les courriels de ses salariés sur des serveurs situés en Irlande.`], `La direction reconnaît que les syndicats n'ont pas été associés au plan et que les ateliers de second rang sont inconnus.`),

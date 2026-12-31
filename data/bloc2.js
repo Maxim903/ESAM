@@ -30,7 +30,7 @@ window.SUJETS = window.SUJETS || [];
 
   const parts = v => [
     { t: `Analyse contractuelle`, qs: [
-      { id: 'p1q1', c: 'b2c2', m: 40, q: `<b>Analyse des risques contractuels.</b> À partir des documents fournis, identifiez les principaux risques juridiques liés :<ul>${v.risques.map(r => `<li>${r}</li>`).join('')}</ul>Vous justifierez juridiquement vos réponses.`, k: v.r },
+      { id: 'p1q1', c: 'b2c2', m: 40, q: `<b>Analyse des risques contractuels.</b> À partir des annexes fournies, identifiez les principaux risques juridiques liés :<ul>${v.risques.map(r => `<li>${r}</li>`).join('')}</ul>Vous justifierez juridiquement vos réponses.`, k: v.r },
       { id: 'p1q2', c: 'b2c1', m: 25, q: `<b>Rédaction contractuelle.</b> Rédigez une des clauses suivantes :<ul>${v.clauses.map(r => `<li>${r[0]}</li>`).join('')}</ul>La clause devra être juridiquement structurée et adaptée au contexte de l'opération.`, k: v.cl, lib: v.clauses.map(r => r[1]) }] },
     { t: `Éléments statutaires`, intro: v.statIntro, qs: [
       { id: 'p2q1', c: 'b2c3', m: 8, q: v.sq1 || `Expliquez l'intérêt d'une modification de l'objet social.`, k: v.s1 },
@@ -220,7 +220,7 @@ window.SUJETS = window.SUJETS || [];
         `Logo | Ne pas déposer le logo avant la cession écrite des droits de la graphiste.`],
       m3: [
         `Classe 9 | Application téléchargeable et logiciels d'essayage virtuel.`, `Classe 42 | SaaS, conception de logiciels, intelligence artificielle.`, `Classe 35 | Publicité, services rendus aux marques, vente en ligne.`,
-        `Classe 3 | Cosmétiques : seulement si des produits sont vendus sous la marque STYLIA.`, `Justification par l'usage | Relier chaque classe à une activité actuelle ou projetée du document 5.`],
+        `Classe 3 | Cosmétiques : seulement si des produits sont vendus sous la marque STYLIA.`, `Justification par l'usage | Relier chaque classe à une activité actuelle ou projetée de l'annexe 5.`],
       actifs: ACT,
       n: [
         `Code source et compte du fondateur | Transfert sur un compte de la société avant le closing, avec journal d'accès ; cession des droits du fondateur s'il n'était pas salarié (le mandataire social ne relève pas de l'article L. 113-9 CPI).`,

@@ -41,7 +41,7 @@ window.SUJETS = window.SUJETS || [];
   ];
   const T = [`Identification des risques`, `Mise en place de process de conformité`, `Gestion du contentieux`, `Procédure interne de gestion des incidents`];
   const mk = v => [
-    { t: T[0], qs: [{ id: 'p1q1', m: 50, c: 'b3c1', q: `À partir des documents fournis, identifiez et qualifiez les principaux risques juridiques auxquels ${v.nom} est exposée. Vous justifierez vos réponses.`, k: v.r }] },
+    { t: T[0], qs: [{ id: 'p1q1', m: 50, c: 'b3c1', q: `À partir des annexes fournies, identifiez et qualifiez les principaux risques juridiques auxquels ${v.nom} est exposée. Vous justifierez vos réponses.`, k: v.r }] },
     { t: T[1], intro: `La direction vous demande de proposer des procédures permettant de sécuriser les pratiques internes.`, qs: [{ id: 'p2q1', m: 75, c: 'b3c2', q: `Rédigez une note structurée présentant les mesures à mettre en place afin de :<ul>${v.but.map(x => `<li>${x}</li>`).join('')}</ul>Votre réponse devra intégrer des mesures juridiques, organisationnelles et techniques.`, k: [...PROCESS, ...v.p] }] },
     { t: T[2], intro: v.litige, qs: [
       { id: 'p3q1', m: 20, c: 'b3c3', q: `Analysez les responsabilités susceptibles d'être engagées.`, k: v.c1 },
@@ -124,7 +124,7 @@ window.SUJETS = window.SUJETS || [];
       c2: [`Application au cas | En transport, un plafond est usuel, mais il cède devant la faute inexcusable du transporteur (art. L. 133-8 C. com.). 20 % du prix du transport pour des marchandises perdues est un plafond à discuter.`],
       c4: [`Adaptation au cas | Obtenir le paiement de la part non contestée des factures, consigner le reste et proposer un plan de continuité partagé.`],
       i: [
-        `Ne pas réinstaller avant copie | L'erreur du document 2 doit être corrigée explicitement : isoler les machines, ne pas les éteindre sans avis technique, copier, puis restaurer.`,
+        `Ne pas réinstaller avant copie | L'erreur de l'annexe 2 doit être corrigée explicitement : isoler les machines, ne pas les éteindre sans avis technique, copier, puis restaurer.`,
         `Rançon | Déconseiller le paiement (aucune garantie, financement d'activités criminelles) ; décision réservée à la direction ; plainte dans les 72 heures pour l'assurance.`]
     })
   });
@@ -158,7 +158,7 @@ window.SUJETS = window.SUJETS || [];
         `Rupture brutale de relation commerciale établie | Relation de onze ans, stable : préavis tenant compte de sa durée et des usages (art. L. 442-1 II C. com.). Un mois est manifestement insuffisant. L'auteur de la rupture ne peut plus être recherché pour durée insuffisante s'il a respecté 18 mois.`,
         `Préjudice réparable | La marge que NATURÉO aurait réalisée pendant le préavis manquant, et non la perte définitive du contrat. La dépendance économique (60 %) pèse sur la durée du préavis dû.`,
         `Retards de livraison | Responsabilité contractuelle distincte (art. 1231-1 C. civ.) : à prouver livraison par livraison.`,
-        `Exception possible | La rupture sans préavis n'est admise qu'en cas d'inexécution suffisamment grave ou de force majeure : rien de tel dans les documents.`,
+        `Exception possible | La rupture sans préavis n'est admise qu'en cas d'inexécution suffisamment grave ou de force majeure : rien de tel dans les annexes.`,
         `Juridiction spécialisée | Ces litiges relèvent de juridictions désignées par décret, avec la cour d'appel de Paris seule compétente en appel : à vérifier avant d'assigner.`],
       c2: [`Application au cas | L'article L. 442-1 II est d'ordre public : une clause limitant d'avance à 10 000 € la réparation d'une rupture brutale a peu de chances de prospérer ; elle garde de l'intérêt pour les retards de livraison.`],
       c4: [`Adaptation au cas | Proposer de rétablir les livraisons pendant un préavis raisonnable et de reprendre les stocks : la meilleure réduction du préjudice, donc du risque financier.`],
@@ -181,7 +181,7 @@ window.SUJETS = window.SUJETS || [];
         `Contentieux avec l'établissement | Dysfonctionnements, retards de maintenance, absence de réponse : responsabilité contractuelle.`,
         `Signalement interne | 85 salariés : procédure de recueil obligatoire dès 50 (loi du 9 décembre 2016, art. 8), confidentialité, interdiction des représailles. La transmission par erreur au prestataire est elle-même une violation de données.`,
         `Ce qui ne s'applique pas | L'article 17 de la loi Sapin II vise les entreprises d'au moins 500 salariés et de plus de 100 M€ de chiffre d'affaires. Le dire montre la maîtrise des seuils ; un programme volontaire reste recommandé.`, HIER])] },
-      { t: T[1], qs: [b('p2q1', 75, 'b3c2', `Note structurée : accès, données, sous-traitants, incidents, pratiques contractuelles.`, [...PROCESS, `Adaptation au cas | Règles d'usage personnel de l'ordinateur professionnel, travail à distance par VPN, hébergeur certifié pour les données de santé, réduction du nombre d'habilités signalé au document 4.`])] },
+      { t: T[1], qs: [b('p2q1', 75, 'b3c2', `Note structurée : accès, données, sous-traitants, incidents, pratiques contractuelles.`, [...PROCESS, `Adaptation au cas | Règles d'usage personnel de l'ordinateur professionnel, travail à distance par VPN, hébergeur certifié pour les données de santé, réduction du nombre d'habilités signalé à l'annexe 4.`])] },
       { t: T[2], qs: [
         b('p3q1', 20, 'b3c3', `<b>Question 1.</b> Responsabilités susceptibles d'être engagées.`, [
           `Responsabilité contractuelle | Art. 1217 et 1231-1 C. civ. : inexécution, préjudice, lien de causalité. Distinguer le dysfonctionnement (moyens ou résultat selon le contrat) et les délais de maintenance (engagement mesurable).`,

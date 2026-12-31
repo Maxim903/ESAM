@@ -1,10 +1,10 @@
-/* Bloc 3 : six examens blancs complets et originaux, dans la configuration de l'épreuve de l'école (quatre parties, cinq documents). */
+/* Bloc 3 : six examens blancs complets et originaux, dans la configuration de l'épreuve de l'école (quatre parties, cinq annexes). */
 {
   const { mk, BUT, HIER } = M3;
   const PROJ = [`renforcer la conformité interne ;`, `limiter les risques juridiques ;`, `améliorer la gestion des incidents ;`];
   const add = v => SUJETS.push({ id: 'b3-eb' + v.n, b: 3, eb: v.n, niv: v.niv, t: `Examen blanc ${v.n} : ${v.t}`, sect: v.sect, op: v.op, diff: v.diff, syl: v.syl, docs: v.docs,
     ctx: P(...v.ctx, `Toutefois, plusieurs incidents récents ont révélé des fragilités importantes dans l'organisation interne de la société.`, `La direction souhaite désormais renforcer la conformité des pratiques internes et limiter les risques contentieux.`,
-      `Vous intervenez en qualité de juriste d'entreprise chargé d'analyser les risques et de proposer des solutions juridiques et organisationnelles adaptées.`, `<b>Le sujet comprend quatre parties et cinq documents.</b>`),
+      `Vous intervenez en qualité de juriste d'entreprise chargé d'analyser les risques et de proposer des solutions juridiques et organisationnelles adaptées.`, `<b>Le sujet comprend quatre parties et cinq annexes.</b>`),
     parts: mk({ but: BUT, ...v, r: [...v.r, HIER], litige: `Le litige avec ${v.adv} risque désormais d'évoluer vers un contentieux.` }) });
 
   add({ n: 1, niv: 1, nom: `NÉOPAIE`, t: `Néopaie`, adv: `la société ATELIERS MOREL`, sect: `Gestion de la paie`, op: `Données de salariés, erreurs de paie, litige avec un client`,

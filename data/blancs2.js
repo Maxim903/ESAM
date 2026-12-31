@@ -1,4 +1,4 @@
-/* Bloc 2 : six examens blancs complets et originaux, dans la configuration de l'épreuve de l'école (cinq parties, cinq documents). */
+/* Bloc 2 : six examens blancs complets et originaux, dans la configuration de l'épreuve de l'école (cinq parties, cinq annexes). */
 {
   const { parts, CLAUSE_CRIT, UE1, UE2, UE3, UE4, ACT } = M2;
   const R4 = [`aux contrats commerciaux ;`, `aux prestations numériques ;`, `à la propriété intellectuelle ;`, `à la limitation de responsabilité.`];
@@ -11,10 +11,10 @@
   const SEUL = a => `Associé unique | Avec 100 % des actions, la cible devient une SASU : décision de ${a}, associé unique, consignée par écrit. Il n'y a pas d'assemblée à convoquer.`;
   const FORM = n => `Formalités de la cession | Ordre de mouvement et inscription en compte, droits d'enregistrement de 0,1 % sur les actions, bénéficiaires effectifs, information préalable des ${n} salariés.`;
   const STAT = `Statuts à jour | Article « objet » modifié, statuts datés et certifiés conformes.`;
-  const J = `Justification par l'usage | Relier chaque classe à une activité actuelle ou projetée du document 5 ; une marque inexploitée pendant 5 ans encourt la déchéance.`;
+  const J = `Justification par l'usage | Relier chaque classe à une activité actuelle ou projetée de l'annexe 5 ; une marque inexploitée pendant 5 ans encourt la déchéance.`;
   const add = v => SUJETS.push({ id: 'b2-eb' + v.no, b: 2, eb: v.no, niv: v.niv, t: `Examen blanc ${v.no} : ${v.t}`, sect: v.sect, op: v.op, diff: v.diff, syl: v.syl, docs: v.docs,
     ctx: P(...v.ctx, `${v.b} connaît une forte croissance mais présente plusieurs fragilités juridiques et organisationnelles.`, `${v.a} souhaite sécuriser l'opération avant la signature définitive.`,
-      `Vous intervenez en qualité de juriste d'entreprise chargé d'assister ${v.a} dans l'analyse et la sécurisation juridique de l'opération.`, `<b>Le sujet comprend cinq parties et cinq documents.</b>`),
+      `Vous intervenez en qualité de juriste d'entreprise chargé d'assister ${v.a} dans l'analyse et la sécurisation juridique de l'opération.`, `<b>Le sujet comprend cinq parties et cinq annexes.</b>`),
     parts: parts({ risques: R4, clauses: CL4, cl: CLAUSE_CRIT, actifs: ACT, procIntro: `${v.a} constate que ${v.b} ne dispose d'aucune procédure claire de gestion contractuelle.`,
       statIntro: `${v.a} souhaite modifier les statuts de ${v.b} après l'acquisition afin d'intégrer le développement d'activités nouvelles.`, ...v }) });
 
