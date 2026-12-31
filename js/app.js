@@ -108,7 +108,10 @@ ${BLOCS.filter(b => l.some(s => s.b === b.n)).map(b => `<h2>Bloc ${b.n} : ${b.t.
 /* Articles à mobiliser, tirés du corrigé (data/lois.js) : dernière annexe de chaque sujet, à l'écran comme sur papier. */
 const lois = s => articles(s).map(([c, l]) => `<h4>${c}</h4><dl class="lois">${l.map(([a, x, p]) => `<dt>${a}</dt><dd>${x} <span>${s.parts.length > 1 ? `Partie${p.length > 1 ? 's' : ''} ${p.join(', ').replace(/, (?=\d+$)/, ' et ')}` : ''}</span></dd>`).join('')}</dl>`).join('');
 const NOTELOIS = "Résumés d'une ligne, dans l'ordre des codes : à vous de choisir l'article utile et de l'appliquer. Vérifiez le texte en vigueur sur Légifrance.";
-const volet = (s, x) => `<aside class="docs" id="docs" aria-label="Contexte et annexes"><button class="ferme go" data-a="docs">${x}</button><div class="tabs"><button data-doc="-1" aria-pressed="true">Contexte</button>${s.docs.map((d, i) => `<button data-doc="${i}" aria-pressed="false">${s.blanc ? 'Repères' : 'Annexe ' + (i + 1)}</button>`).join('')}<button data-doc="-2" aria-pressed="false">Articles de loi</button></div><div id="doc"></div></aside>`;
+/* Le sujet entier, sans onglet à ouvrir : contexte, questions, annexes, articles. Les boutons du haut ne font que défiler. */
+const demandes = s => s.parts.map((p, i) => `<h4>Partie ${i + 1}. ${p.t}</h4>${p.intro ? `<p>${p.intro}</p>` : ''}${p.qs.map((q, k) => `<div class="dem">${p.qs.length > 1 && !s.blanc ? `<b>Question ${k + 1}.</b> ` : ''}${q.q}</div>`).join('')}`).join('');
+const volet = (s, x) => { const z = [['Contexte', 'Contexte professionnel', s.ctx], ['Questions', 'Questions du sujet', demandes(s)], ...s.docs.map((d, i) => s.blanc ? ['Repères', d[0], d[1]] : [`Annexe ${i + 1}`, `Annexe ${i + 1}. ${d[0]}`, d[1]]), ['Articles de loi', 'Articles de loi à mobiliser', `<p class="mut">${NOTELOIS}</p>${lois(s)}`]];
+  return `<aside class="docs" id="docs" aria-label="Le sujet complet"><button class="ferme go" data-a="docs">${x}</button><div class="tabs" role="group" aria-label="Aller à">${z.map((y, i) => `<button data-doc="${i}">${y[0]}</button>`).join('')}<button class="vers-rep" data-doc="-1">${s === S.run?.s ? 'Répondre au QCM' : 'Rédiger'}</button></div>${z.map((y, i) => `<section class="piece${i === 1 ? ' cle-q' : ''}" id="piece${i}" tabindex="-1"><h3>${y[1]}</h3>${y[2]}</section>`).join('')}</aside>`; };
 V.sujet = s => {
   const c = lus(s.id);
   if (c.etat === 'vide') return `<div style="max-width:760px;padding-top:32px"><h1>${esc(s.t)}</h1><p class="lead">${pill(s.niv)} ${lieu(s)}. ${s.op}. ${s.b === 1 ? 'Étude de cas' : s.b === 4 ? 'Rapport d’analyse professionnelle' : 'Cas pratique'}, ${s.b ? '4 heures' : '1 heure'}.</p><p><b>${NIVEAUX[s.niv].t}.</b> ${s.ver ? '' : NIVEAUX[s.niv].d + ' '}${s.diff}</p>${s.ver ? `<p>${dense(s)}</p>` : ''}
@@ -118,10 +121,10 @@ V.sujet = s => {
   <h2>Avant de rédiger</h2><ul><li><b>Rien n'est enregistré.</b> Si vous quittez l'épreuve, fermez ou actualisez la page, votre copie est effacée et l'épreuve repart de zéro.</li><li>Pour garder votre travail, utilisez « Copier ma copie » avant de partir.</li><li>Le chronomètre peut être mis en pause, sans quitter la page.</li><li>Vous vous attribuez les points du corrigé à la fin : la note sur 20 en découle.</li><li>${s.b ? 'Comptez 15 minutes de lecture et 5 minutes de relecture.' : 'Lisez le contexte et les annexes en 5 minutes, prises sur la première question.'}</li></ul>
   <div class="row"><button data-a="rendre">Lire le corrigé sans composer</button><button data-a="imprimer">Imprimer ou enregistrer en PDF</button></div></div>`;
   let n = 0;
-  return `<h1 style="padding-top:22px;font-size:1.7rem">${esc(s.t)}</h1><div class="barre"><span class="chrono" id="chrono" role="timer" aria-label="Temps restant"></span><button data-a="pause" id="pause"></button><button class="voir-docs" data-a="docs">Annexes</button>
+  return `<h1 style="padding-top:22px;font-size:1.7rem">${esc(s.t)}</h1><div class="barre"><span class="chrono" id="chrono" role="timer" aria-label="Temps restant"></span><button data-a="pause" id="pause"></button><button class="voir-docs" data-a="docs">Sujet</button>
   <span class="parts">${s.parts.map((p, i) => `<a href="#partie${i + 1}" data-part="${i}" aria-label="Partie ${i + 1} : ${esc(p.t)}">${i + 1}</a>`).join('')}</span><span class="sp"></span><button class="go" data-a="fin">Rendre</button></div><div id="dlg"></div>
   <div class="epreuve">${volet(s, 'Revenir à ma copie')}
-  <div>${s.parts.map((p, i) => `<section id="partie${i + 1}"><div class="ptitre"><h2>Partie ${i + 1}. ${p.t}</h2><span class="temps">${p.qs.reduce((a, q) => a + q.m, 0)} min conseillées</span></div>${p.intro ? `<p>${p.intro}</p>` : ''}${p.qs.map((q, k) => `<div class="q"><div id="l${++n}">${p.qs.length > 1 && !s.blanc ? `<b>Question ${k + 1}.</b> ` : ''}${q.q}</div><textarea data-q="${q.id}" aria-labelledby="l${n}" spellcheck="true">${esc(c.r[q.id] || '')}</textarea><p class="pied"><span>${q.m} min</span><span data-m="${q.id}">${mots(c.r[q.id] || '')} mots</span></p></div>`).join('')}</section>`).join('')}
+  <div id="reponses" tabindex="-1">${s.parts.map((p, i) => `<section id="partie${i + 1}"><div class="ptitre"><h2>Partie ${i + 1}. ${p.t}</h2><span class="temps">${p.qs.reduce((a, q) => a + q.m, 0)} min conseillées</span></div>${p.intro ? `<p>${p.intro}</p>` : ''}${p.qs.map((q, k) => `<div class="q"><div id="l${++n}">${p.qs.length > 1 && !s.blanc ? `<b>Question ${k + 1}.</b> ` : ''}${q.q}</div><textarea data-q="${q.id}" aria-labelledby="l${n}" spellcheck="true">${esc(c.r[q.id] || '')}</textarea><p class="pied"><span>${q.m} min</span><span data-m="${q.id}">${mots(c.r[q.id] || '')} mots</span></p></div>`).join('')}</section>`).join('')}
   <div class="row"><button class="go" data-a="fin">Rendre la copie</button><button data-a="copier">Copier ma copie</button><button data-a="imprimer">Imprimer ou enregistrer en PDF</button></div></div></div>`;
 };
 /* Sujets et corrigés sur papier : même présentation pour l'impression et pour les PDF de la page « PDF ». */
@@ -141,9 +144,23 @@ ${s.parts.map((p, i) => ptit(p, i) + p.qs.map((q, k) => `<div class="qp enonce">
 /* Couverture des recueils : un livre par sujet, comme sur l'étagère du site. */
 const couverture = (l, c, t) => `<section class="couv b-${l[0].b}"><p class="site"><img src="img/logo.svg" alt="">Prépa Certif Esam</p><h1>${t}</h1><p class="sous">${c ? 'Corrigés' : 'Sujets'}</p><p class="bl">Bloc ${l[0].b} : ${BLOCS[l[0].b - 1].t.toLowerCase()}</p>
 <div class="rayon">${l.map((s, i) => { const m = s.t.match(/^(.*?) : (.*)$/); return `<a href="#p-${s.id}" style="height:${[118, 126, 121, 130][i % 4]}mm"><span>${m[2]}</span><b>${s.ver || s.t.match(/\d+/)[0]}</b></a>`; }).join('')}</div><p class="bas">${c ? 'Propositions de corrigé, à faire valider par vos enseignants.' : 'Quatre heures par sujet. Touchez un livre pour ouvrir le sujet.'}<br>Entraînement non officiel au titre RNCP40682, faits et sociétés fictifs.</p></section>`;
+/* Cours sur papier : mêmes données que l'onglet Cours ; les liens ramènent au site. */
+const SITE = 'https://esam-kappa.vercel.app/', enligne = h => h.replace(/href="#/g, `href="${SITE}#`);
+const papierCours = m => { const c = COURS[m.id]; return enligne(`<article class="papier b-0 pcours" id="p-${m.id}"><header class="tete"><span class="num"><small>Cours</small>${m.an}</span><div><p>Matière du ${m.an}</p><h1>${m.t}</h1></div><img src="img/logo.svg" alt=""></header>
+<ul class="cle"><li><b>Synthèse de révision</b></li><li>${regles(m).length} règles, dont ${regles(m).filter(r => r.n === 5).length} à cinq étoiles</li><li>★★★★★ indispensable, ★ pour aller plus loin</li></ul>
+<h2 class="pt"><span>Résumé</span>L'essentiel en cinq règles</h2><ol class="ess">${c.r.map(x => `<li>${x}</li>`).join('')}</ol>
+<h2 class="pt"><span>Plan</span>Plan du cours</h2><ol class="ppl">${c.p.map(p => `<li><b>${p.t}</b> : ${p.r.map(r => r.t).join(', ')}</li>`).join('')}</ol>
+${c.p.map((p, i) => `<h2 class="pt"><span>${i + 1}</span>${p.t}</h2>${p.r.map(r => `<div class="pr">${etoiles(r.n)}<div><h3>${r.t}</h3><p>${r.x}</p><p class="txt">${r.a}</p></div></div>`).join('')}`).join('')}
+<h2 class="pt"><span>Liens</span>Résoudre un cas qui mêle plusieurs matières</h2>${c.l.map(l => `<div class="pr"><b>${l.regle}</b><div><h3>${matiere(l.vers).t}</h3><p>${l.pb}</p><p>S'entraîner : ${l.s.map(x => lienSujet(sujet(x))).join(' ; ')}</p></div></div>`).join('')}
+<h2 class="pt"><span>Épreuves</span>Où cette matière sert</h2><ul>${sertA(m).map(([b, l]) => `<li><b>Bloc ${b.n} :</b> ${l.join(', ')}</li>`).join('')}</ul>
+<p class="avis">Synthèse rédigée pour le site : elle ne remplace pas le cours de vos enseignants. Contrôlez les textes en vigueur sur Légifrance. <a href="#cours-${m.id}">Ouvrir ce cours sur le site</a>.</p></article>`); };
+const couvCours = (l, an) => `<section class="couv b-0"><p class="site"><img src="img/logo.svg" alt="">Prépa Certif Esam</p><h1>Les cours du ${an}</h1><p class="sous">${l.length} matières</p><p class="bl">Règles essentielles, notées de une à cinq étoiles</p>
+<div class="rayon${l.length > 10 ? ' serre' : ''}">${l.map((m, i) => `<a class="b-${i % 5}" href="#p-${m.id}" style="height:${[118, 126, 121, 130][i % 4]}mm"><span>${m.t}</span><b>${i + 1}</b></a>`).join('')}</div><p class="bas">Touchez un livre pour ouvrir le cours.<br>Synthèses non officielles pour préparer le titre RNCP40682 ; elles ne remplacent pas les cours de vos enseignants.</p></section>`;
+window.PAPIERCOURS = (l, an) => { $('#imp').innerHTML = typo((an ? couvCours(l, an) : '') + l.map(papierCours).join('')); document.body.classList.add('imprime'); };
 window.PAPIER = (l, c, t) => { $('#imp').innerHTML = (t ? couverture(l, c, t) : '') + typo(l.map(c ? corrige : papier).join('')); document.body.classList.add('imprime'); };
 const imprimer = c => { const t = document.title; PAPIER([cur.s], c); document.title = `${cur.s.t.replace(' :', ',')}${c ? ', corrigé' : ''}`; addEventListener('afterprint', () => { document.title = t; }, { once: true }); Promise.allSettled($$('#imp img').map(i => i.decode())).then(() => print()); };
-V.pdf = () => `<h1>PDF à télécharger</h1><p class="lead">Les épreuves complètes des blocs 2 et 3, réunies en recueils. Chaque recueil s'ouvre sur une étagère : touchez un livre pour aller au sujet.</p>
+V.pdf = () => `<h1>PDF à télécharger</h1><p class="lead">Les cours des 23 matières et les épreuves complètes des blocs 2 et 3. Chaque recueil s'ouvre sur une étagère : touchez un livre pour y aller.</p>
+<h2>Cours</h2>${['M2', 'M1'].map(a => { const l = MATIERES.filter(m => m.an === a); return `<div class="sujet"><div><h3>Les cours du ${a}</h3><p>${l.length} matières : résumé, plan, règles notées de une à cinq étoiles, liens entre matières.</p></div><div class="row">${pdfCours(a.toLowerCase(), 'Télécharger le recueil', 'go', `Télécharger les cours du ${a}`)}</div></div><details class="fin"><summary>Une seule matière du ${a}</summary><div><ul>${l.map(m => `<li><a href="pdf/cours-${m.id}.pdf" download>${m.t}</a></li>`).join('')}</ul></div></details>`; }).join('')}
 ${[2, 3].map(b => `<h2>Bloc ${b} : ${BLOCS[b - 1].t.toLowerCase()}</h2>${[['examens-blancs', 'Six examens blancs complets', 'La configuration de l’épreuve de l’école.'], ['versions', 'Huit versions, de la moins dense à la plus dense', 'Plusieurs matières par sujet et une question transversale de raisonnement.']].map(([k, t, x]) => `<div class="sujet"><div><h3>${t}</h3><p>${x}</p></div><div class="row"><a class="btn go" href="pdf/bloc-${b}-${k}-sujets.pdf" download>Télécharger les sujets</a><a class="btn" href="pdf/bloc-${b}-${k}-corriges.pdf" download>Télécharger les corrigés</a></div></div>`).join('')}`).join('')}
 <h2>Un seul sujet</h2><p>Sur la page de chaque sujet, blocs et matières, le bouton « Imprimer ou enregistrer en PDF » donne la même présentation. Dans la fenêtre d'impression, choisissez « Enregistrer au format PDF ».</p>`;
 V.corrige = s => {
@@ -251,12 +268,12 @@ function fin(r, l) {
 /* Épreuve en QCM : les annexes restent à côté, seule la question change. */
 const barreQ = r => { const l = r.liste, p = l[r.i].p; return `<b>Question ${r.i + 1} sur ${l.length}</b><ol class="parts" aria-label="Parties de l'épreuve">${r.s.parts.map((x, i) => `<li class="${l.every((y, j) => y.p !== i || j < r.i) ? 'fait' : ''}" ${i === p ? 'aria-current="step"' : ''} title="Partie ${i + 1} : ${esc(x.t)}">${i + 1}</li>`).join('')}</ol>`; };
 const zoneQ = r => { const { s, p, k, e, q } = r.liste[r.i], P = s.parts[p]; return `<div class="prog"><i style="width:${100 * r.i / r.liste.length}%"></i></div><h2 class="pq">Partie ${p + 1}. ${P.t}</h2>
-  <details class="consigne"><summary>Consigne de l'épreuve${P.qs.length > 1 ? `, question ${k + 1}` : ''}</summary><div>${P.intro ? `<p>${P.intro}</p>` : ''}${e.q}</div></details><p class="reflexe">${REFLEXES[q[0]]}</p>${poser(r, r.liste)}`; };
+  <details class="consigne" open><summary>Question du sujet${P.qs.length > 1 ? `, numéro ${k + 1}` : ''}</summary><div>${P.intro ? `<p>${P.intro}</p>` : ''}${e.q}</div></details><p class="reflexe">${REFLEXES[q[0]]}</p>${poser(r, r.liste)}`; };
 V.epreuve = s => {
   if (!S.run || S.run.s !== s) lancerEpreuve(s);
   const r = S.run; if (r.i >= r.liste.length) return `<div class="qcm note">${fin(r, r.liste)}</div>`;
-  return `<h1 class="petit">${esc(s.t)}</h1><div class="barre"><div id="qb">${barreQ(r)}</div><span class="sp"></span><button class="voir-docs" data-a="docs">Annexes</button></div>
-  <div class="epreuve">${volet(s, 'Revenir à la question')}<div class="qcm" id="qz">${zoneQ(r)}</div></div>`;
+  return `<h1 class="petit">${esc(s.t)}</h1><div class="barre"><div id="qb">${barreQ(r)}</div><span class="sp"></span><button class="voir-docs" data-a="docs">Sujet</button></div>
+  <div class="epreuve">${volet(s, 'Revenir à la question')}<div id="reponses" tabindex="-1"><div class="qcm" id="qz">${zoneQ(r)}</div></div></div>`;
 };
 
 /* --- cours : plan, règles notées de 5 à 1 étoile, passerelles entre matières --- */
@@ -278,15 +295,18 @@ const coursDe = s => { if (!s.b) return [matiere(s.m)]; index(); const k = new S
   return MATIERES.map(m => [m, regles(m).filter(r => r.cles.some(c => k.has(c))).length + 4 * COURS[m.id].l.filter(l => l.s.includes(s.id)).length]).filter(x => x[1] > 2).sort((a, b) => b[1] - a[1]).slice(0, 5).map(x => x[0]); };
 const vers = (m, c = '') => `<a class="btn ${c}" href="#qcm" data-vers="q-${m.id}" aria-label="QCM : ${m.t}">QCM de la matière</a><a class="btn" href="#sujets" data-vers="s-${m.id}" aria-label="Sujet : ${m.t}">Sujet de la matière</a>`;
 const regle = (r, m) => `<article class="regle" data-n="${r.n}">${etoiles(r.n)}<div><h3>${r.t}</h3><p>${r.x}</p><p class="txt">${r.a}</p>${suivre(r, m)}</div></article>`;
+const sertA = m => BLOCS.map(b => [b, PARTIES[b.n].map(([t, l], i) => l.includes(m.id) && `partie ${i + 1} (${t.toLowerCase()})`).filter(Boolean)]).filter(x => x[1].length);
+const pdfCours = (f, t, c = '', a = '') => `<a class="btn ${c}" href="pdf/cours-${f}.pdf" download${a ? ` aria-label="${a}"` : ''}>${t}</a>`;
 V.cours = () => { const m = cur.m; if (!m) return `<h1>Cours</h1><p class="lead">Un cours par matière du M1 et du M2 : l'essentiel en cinq règles, le plan, puis chaque notion avec son article ou sa norme et une note de une à cinq étoiles. Les passerelles montrent quels problèmes d'autres matières vous saurez résoudre.</p>
 <p class="mut">Ces cours sont des synthèses rédigées pour le site. Ils ne remplacent pas ceux de vos enseignants.</p>
+<div class="row">${pdfCours('m2', 'Télécharger les cours du M2 en PDF')}${pdfCours('m1', 'Télécharger les cours du M1 en PDF')}</div>
 <h2>Lire les étoiles</h2><dl class="cles">${[5, 4, 3, 2, 1].map(n => `<dt>${etoiles(n)}</dt><dd>${IMPORTANCE[n]}</dd>`).join('')}</dl>
 <h2>Quelle matière pour quelle partie de l'épreuve ?</h2><p>Chaque bloc mêle plusieurs matières. Partez de la partie qui vous résiste.</p>${BLOCS.map(b => `<details><summary>Bloc ${b.n} : ${b.t.toLowerCase()}</summary><div>${PARTIES[b.n].map(([t, l], i) => `<h4>Partie ${i + 1}. ${t}</h4><p>${l.map(x => lienCours(matiere(x))).join(', ')}</p>`).join('')}</div></details>`).join('')}
 <div style="margin-top:32px">${chips('Année', AN, S.mat.a, 'fa')}</div>
 ${parAn().map(a => `<h2>Matières du ${a}</h2>${MATIERES.filter(x => x.an === a).map(x => { const l = regles(x); return `<div class="sujet"><div><h3>${lienCours(x)}</h3><p>${COURS[x.id].p.map(p => p.t).join(' ; ').replace(/ \?$/, '')}.</p><p class="etat">${l.length} règles, dont ${l.filter(r => r.n === 5).length} à cinq étoiles</p></div><div class="row"><a class="btn go" href="#cours-${x.id}" aria-label="Ouvrir le cours : ${x.t}">Ouvrir le cours</a>${vers(x)}</div></div>`; }).join('')}`).join('')}`;
   const c = COURS[m.id], n = S.et, L = [[0, 'Dans l’ordre du plan'], [6, 'De 5 à 1 étoile'], [5, '5 étoiles seulement'], [4, '4 et 5 étoiles']];
-  const entrant = MATIERES.flatMap(x => COURS[x.id].l.filter(l => l.vers === m.id).map(l => [x, l])), ep = BLOCS.map(b => [b, PARTIES[b.n].map(([t, l], i) => l.includes(m.id) && `partie ${i + 1} (${t.toLowerCase()})`).filter(Boolean)]).filter(x => x[1].length);
-  return `<p class="mut"><a href="#cours">Tous les cours</a>, ${m.an}</p><h1>${m.t}</h1><div class="row" style="margin-top:18px">${vers(m, 'go')}</div>
+  const entrant = MATIERES.flatMap(x => COURS[x.id].l.filter(l => l.vers === m.id).map(l => [x, l])), ep = sertA(m);
+  return `<p class="mut"><a href="#cours">Tous les cours</a>, ${m.an}</p><h1>${m.t}</h1><div class="row" style="margin-top:18px">${vers(m, 'go')}${pdfCours(m.id, 'Télécharger le cours en PDF')}</div>
 <h2>L'essentiel en cinq règles</h2><ol class="resume">${c.r.map(x => `<li>${x}</li>`).join('')}</ol>
 <h2>Plan du cours</h2><ol class="plan">${c.p.map((p, i) => `<li><button data-aller="c${i}">${p.t}</button><span>${p.r.map(r => r.t).join(', ')}</span></li>`).join('')}<li><button data-aller="cp">Résoudre un cas qui mêle plusieurs matières</button><span>${c.l.map(l => matiere(l.vers).t).join(', ')}</span></li></ol>
 <h2 id="cr">Règles et notions</h2>${chips('Ordre et importance des règles', L, n, 'fet')}
@@ -328,8 +348,7 @@ function dessiner() {
   document.body.classList.remove('imprime'); document.body.dataset.page = calme ? 'epreuve' : cur.v;
   el.innerHTML = calme || maison ? V[cur.v](s) : `<div class="fen">${leg}</div><div class="feuille">${cur.v === 'cours' ? typo(V.cours()) : V[cur.v](s)}</div>`;
   $('#nav').innerHTML = PAGES.map(([p, t]) => `<a href="#${p}" ${p === (s ? 'sujets' : cur.v === 'serie' ? 'qcm' : cur.v) ? 'aria-current="page"' : ''}>${t}</a>`).join('');
-  if (cur.v === 'sujet' && lus(s.id).etat !== 'vide') { doc(-1); temps(); puces(); }
-  if (cur.v === 'epreuve' && $('#doc')) doc(-1);
+  if (cur.v === 'sujet' && lus(s.id).etat !== 'vide') { temps(); puces(); }
   if (cur.v === 'corrige') bilan();
   majCompteurs(); trois();
 }
@@ -348,9 +367,9 @@ addEventListener('scene-prete', () => trois()); addEventListener('scene-perdue',
 addEventListener('scene-choix', e => { const { type, id } = e.detail; if (type === 'bloc') ouvrir(id); else location.hash = 'sujet-' + id; });
 function ouvrir(b) { S.f = { b, n: 0 }; S.mat.s = +!b; location.hash = 'sujets'; }
 for (const [ev, f] of [['pointerover', 1], ['pointerout', 0], ['focusin', 1], ['focusout', 0]]) addEventListener(ev, e => { const b = e.target.closest?.('[data-bl]'); if (b && window.SCENE) SCENE.appeler(f ? +b.dataset.bl : 0); });
-function doc(i) { const s = cur.s, d = s.docs[i];
-  $('#doc').innerHTML = i === -2 ? `<h3>Articles de loi à mobiliser</h3><p class="mut">${NOTELOIS}</p>${lois(s)}` : d ? `<h3>${s.blanc ? '' : `Annexe ${i + 1}. `}${d[0]}</h3>${d[1]}` : `<h3>Contexte professionnel</h3>${s.ctx}`;
-  $$('[data-doc]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.doc === i)); $('#docs').scrollTop = 0; }
+function doc(i) { const v = $('#docs'), x = i < 0 ? $('#reponses') : $('#piece' + i);
+  if (i >= 0 && v.scrollHeight > v.clientHeight + 4) v.scrollTop += x.getBoundingClientRect().top - v.getBoundingClientRect().top - $('.tabs', v).offsetHeight - 14; else x.scrollIntoView();
+  x.focus({ preventScroll: true }); }
 function temps() { const c = copie(cur.s.id), r = heures(cur.s) * 3600 - c.sec, e = $('#chrono'); if (!e) return;
   e.textContent = (r < 0 ? '+' : '') + hms(r); e.classList.toggle('fin', r < 900); $('#pause').textContent = tic ? 'Pause' : c.sec ? 'Reprendre' : 'Démarrer'; }
 function lancer() { if (tic) return; const c = copie(cur.s.id); let t = Date.now();
@@ -394,7 +413,7 @@ addEventListener('click', e => {
     case 'imprimercorrige': imprimer(1); break;
     case 'hasard': { const l = choix(), n = l.filter(s => !S.bilans[s.id]), z = melange(n.length ? n : l)[0]; if (z) location.hash = 'sujet-' + z.id; else dire('Aucun sujet dans cette sélection'); break; }
     case 'valider': { const r = S.run; r.ok = true; r.rep[r.i] = juste(items(r)[r.i].q, r.sel); dessiner(); $('[data-a=suite]').focus({ preventScroll: true }); $('.exp').scrollIntoView({ block: 'nearest' }); break; }
-    case 'suite': { const r = S.run, t = items(r).length; r.i++; r.sel = []; r.ok = false; if (r.i === t) { const h = S.notes[r.cle] = S.notes[r.cle] || []; h.push({ n: noteRun(r), d: Date.now() }); if (h.length > 20) h.shift(); acquerir(r); } dessiner(); scrollTo({ top: 0, behavior: 'instant' }); $('#vue').focus({ preventScroll: true }); break; }
+    case 'suite': { const r = S.run, t = items(r).length; r.i++; r.sel = []; r.ok = false; if (r.i === t) { const h = S.notes[r.cle] = S.notes[r.cle] || []; h.push({ n: noteRun(r), d: Date.now() }); if (h.length > 20) h.shift(); acquerir(r); } dessiner(); if (cur.v === 'epreuve' && innerWidth < 921 && $('#reponses')) $('#reponses').scrollIntoView({ behavior: 'instant' }); else scrollTo({ top: 0, behavior: 'instant' }); $('#vue').focus({ preventScroll: true }); break; }
     case 'refaire': S.run = null; dessiner(); scrollTo({ top: 0, behavior: 'instant' }); $('#vue').focus({ preventScroll: true }); break;
     case 'versujets': ouvrir(+d.bloc); break;
     case 'imprimer': imprimer(); break;

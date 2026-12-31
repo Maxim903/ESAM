@@ -20,7 +20,7 @@ Site statique, sans installation ni compilation : ouvrir `index.html`.
 - `data/lois.js` : résumé d'une ligne par article ; l'annexe « Articles de loi » de chaque sujet reprend les articles cités dans son corrigé. Ajouter ici tout nouvel article cité
 - `data/ressources.js` : méthode, clauses, fiches, cartes, nouveautés
 - `js/app.js`, `css/style.css` : fonctionnement et apparence
-- `pdf/` : recueils à télécharger, produits par `node src/pdf.js` (avec Playwright) ; à relancer après toute modification d'un sujet, d'un corrigé ou de la mise en page
+- `pdf/` : recueils à télécharger, produits par `node src/pdf.js` (avec Playwright) ; à relancer après toute modification d'un sujet, d'un corrigé, d'un cours ou de la mise en page
 - `img/` : logo du site
 - `src/scene.js` : la bibliothèque en 3D ; `js/scene.js` est sa version prête à servir, avec three.js (licence MIT) incluse
 
