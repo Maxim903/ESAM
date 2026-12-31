@@ -8,7 +8,7 @@ import {
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
-const BLOC = { 1: 0x1b7a40, 2: 0xb3223a, 3: 0x0d6ba1, 4: 0x7434ad };
+const BLOC = { 0: 0x83560d, 1: 0x1b7a40, 2: 0xb3223a, 3: 0x0d6ba1, 4: 0x7434ad };
 const css = n => '#' + n.toString(16).padStart(6, '0');
 const calme = matchMedia('(prefers-reduced-motion: reduce)');
 const hasard = (g => () => (g = (g * 16807) % 2147483647) / 2147483647)(4068);
@@ -128,7 +128,7 @@ function creer(canvas) {
   }
   /* livre du sujet ouvert */
   const vedette = new Group(); vedette.position.set(10, 2.3, 0); vedette.rotation.y = -Math.PI / 2; sc.add(vedette);
-  function montrer(s) { vider(vedette); const l = livre(1.9, 2.66, .5, BLOC[s.b], couverture(BLOC[s.b], '', s.t.replace('Épreuve blanche ESAM : ', ''), `Bloc ${s.b}, niveau ${s.niv}`), tranche(BLOC[s.b], s.t, String(s.niv))); l.userData.flotte = 1; vedette.add(l); }
+  function montrer(s) { vider(vedette); const l = livre(1.9, 2.66, .5, BLOC[s.b], couverture(BLOC[s.b], '', s.t.replace('Épreuve blanche ESAM : ', ''), s.b ? `Bloc ${s.b}, niveau ${s.niv}` : `Cas d'une heure, niveau ${s.niv}`), tranche(BLOC[s.b], s.t, String(s.niv))); l.userData.flotte = 1; vedette.add(l); }
 
   /* --- caméra : chaque page a sa place dans la rotonde --- */
   const mu = (a, y, w, h) => ({ t: [Math.sin(a) * 12.6, y, Math.cos(a) * 12.6], az: a + Math.PI, el: .02, w, h });

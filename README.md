@@ -1,6 +1,6 @@
 # Prépa Certif Esam
 
-Site d'entraînement au titre RNCP40682 : 68 sujets (10 à 24 par bloc, dont, pour chacun des blocs 2 et 3, 6 examens blancs complets et 8 versions de l'épreuve classées de la moins dense à la plus dense), trois niveaux de complexité, corrigés et notes sur 20. Chaque sujet se traite au choix en rédaction ou en QCM.
+Site d'entraînement au titre RNCP40682 : 68 sujets (10 à 24 par bloc, dont, pour chacun des blocs 2 et 3, 6 examens blancs complets et 8 versions de l'épreuve classées de la moins dense à la plus dense), trois niveaux de complexité, corrigés et notes sur 20. Chaque sujet se traite au choix en rédaction ou en QCM. S'y ajoutent les 23 matières du M1 et du M2 : pour chacune, dix questions, trois compétences évaluées et un cas d'une heure.
 Site statique, sans installation ni compilation : ouvrir `index.html`.
 
 ## Héberger sur Vercel
@@ -15,6 +15,8 @@ Site statique, sans installation ni compilation : ouvrir `index.html`.
 - `data/niveaux.js` : niveaux de complexité et raisonnements clés
 - `data/qcm.js` : QCM par cas ; les bonnes réponses sont écrites en premier et mélangées à l'affichage
 - `data/epreuves1.js` à `data/epreuves4.js` : QCM de chaque sujet, consigne par consigne ; `TRONC` contient les questions de méthode utilisées quand un sujet n'en a pas pour une consigne
+- `data/matieres1.js` à `data/matieres4.js` : par matière, compétences, dix questions et un cas (le format est décrit en tête du premier fichier)
+- `data/lois.js` : résumé d'une ligne par article ; l'annexe « Articles de loi » de chaque sujet reprend les articles cités dans son corrigé. Ajouter ici tout nouvel article cité
 - `data/ressources.js` : méthode, clauses, fiches, cartes, nouveautés
 - `js/app.js`, `css/style.css` : fonctionnement et apparence
 - `pdf/` : recueils à télécharger, produits par `node src/pdf.js` (avec Playwright) ; à relancer après toute modification d'un sujet, d'un corrigé ou de la mise en page

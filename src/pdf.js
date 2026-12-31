@@ -3,7 +3,7 @@ const { chromium } = require('playwright'), path = require('path'), fs = require
 const R = path.join(__dirname, '..'), D = path.join(R, 'pdf');
 (async () => {
   fs.mkdirSync(D, { recursive: true });
-  const n = await chromium.launch();
+  const n = await chromium.launch({ args: ['--disable-3d-apis'] });
   await Promise.all([[2, 'eb'], [2, 'ver'], [3, 'eb'], [3, 'ver']].map(async ([b, k]) => {
     const p = await n.newPage(); await p.goto('file://' + path.join(R, 'index.html')); 
     for (const c of [0, 1]) {
