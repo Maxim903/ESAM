@@ -80,7 +80,13 @@
 2061|La clause compromissoire est inopposable à qui n'a pas contracté comme professionnel.
 2224|Prescription de droit commun : cinq ans.
 2238|La médiation ou la conciliation suspend la prescription.
-2300|Cautionnement disproportionné d'une personne physique : réduit à ses moyens.`);
+2300|Cautionnement disproportionné d'une personne physique : réduit à ses moyens.
+1833|La société est gérée dans son intérêt social, en considérant les enjeux sociaux et environnementaux.
+1835|Statuts écrits : apports, forme, objet, dénomination, siège, capital, durée.
+1842|La société a la personnalité morale à compter de l'immatriculation.
+1844-1|Partage des résultats ; la clause privant un associé de tout profit est réputée non écrite.
+2062|Convention de procédure participative.
+2299|Le créancier professionnel met en garde la caution personne physique.`);
   code('C. com.', 'Code de commerce', `
 L. 110-1|Liste des actes de commerce.
 L. 110-3|Entre commerçants, la preuve est libre.
@@ -192,7 +198,27 @@ L. 642-7|Le tribunal désigne les contrats cédés avec l'entreprise.
 L. 642-12|Sort des sûretés sur les biens cédés.
 L. 651-2|Faute de gestion : le dirigeant peut supporter l'insuffisance d'actif.
 L. 653-8|Interdiction de gérer, notamment pour une déclaration sciemment omise.
-L. 821-6|Entrave au contrôle du commissaire aux comptes (numérotation à vérifier).`);
+L. 821-6|Entrave au contrôle du commissaire aux comptes (numérotation à vérifier).
+L. 123-12|Comptabilité : enregistrement, inventaire, bilan, compte de résultat, annexe.
+L. 142-2|Éléments du fonds de commerce pouvant être nantis.
+L. 144-1|Location-gérance du fonds de commerce.
+L. 210-2|Forme, durée, dénomination, siège, objet et capital figurent dans les statuts.
+L. 221-1|SNC : associés commerçants, tenus indéfiniment et solidairement.
+L. 223-7|SARL : un cinquième au moins des apports en numéraire est libéré.
+L. 223-19|SARL : conventions entre la société et son gérant ou un associé.
+L. 223-21|SARL : prêts et cautions interdits au profit des dirigeants et associés personnes physiques.
+L. 224-2|SA : capital minimal de 37 000 euros.
+L. 225-3|Actions en numéraire libérées de moitié au moins, le solde dans les cinq ans.
+L. 227-12|SAS : prêts et cautions interdits au profit des dirigeants.
+L. 234-1|Alerte du commissaire aux comptes dans la SA.
+L. 410-2|Les prix sont librement déterminés par la concurrence.
+L. 526-22|Entrepreneur individuel : patrimoine professionnel séparé.
+L. 611-2|Le président du tribunal peut convoquer le dirigeant d'une entreprise en difficulté.
+L. 611-3|Mandat ad hoc.
+L. 640-1|Liquidation : cessation des paiements et redressement manifestement impossible.
+L. 650-1|Soutien abusif : fraude, immixtion caractérisée ou garanties disproportionnées.
+L. 654-2|Banqueroute.
+L. 721-3|Compétence du tribunal de commerce.`);
   code('CPI', 'Code de la propriété intellectuelle', `
 L. 111-1|L'auteur a un droit sur son œuvre du seul fait de sa création.
 L. 112-1|Toutes les œuvres de l'esprit sont protégées, quels que soient genre et mérite.
@@ -221,7 +247,9 @@ L. 713-1|L'enregistrement donne la propriété de la marque pour les produits d�
 L. 713-2|Usage interdit d'un signe identique ou similaire créant une confusion.
 L. 714-5|Déchéance après cinq ans sans usage sérieux.
 L. 714-7|La transmission ou la licence est opposable aux tiers après inscription.
-L. 716-4-7|Saisie-contrefaçon en matière de marques.`);
+L. 716-4-7|Saisie-contrefaçon en matière de marques.
+L. 122-5|Exceptions au droit d'auteur, dont la courte citation.
+L. 123-1|Droits patrimoniaux : vie de l'auteur et soixante-dix ans.`);
   code('C. conso.', 'Code de la consommation', `
 L. 112-1-1|Réduction de prix : indiquer le prix le plus bas des trente derniers jours.
 L. 121-2|Pratique commerciale trompeuse : par affirmation ou confusion.
@@ -242,7 +270,8 @@ L. 221-28|Contrats et biens exclus de la rétractation.
 L. 223-1|Démarchage téléphonique : consentement préalable du consommateur.
 L. 423-3|Produit dangereux : informer les autorités et agir.
 L. 441-1|Tromperie sur la nature, l'origine ou la qualité d'un produit.
-L. 454-3|Tromperie aggravée, notamment par le danger pour la santé.`);
+L. 454-3|Tromperie aggravée, notamment par le danger pour la santé.
+L. 612-1|Le consommateur a droit à un médiateur gratuit.`);
   code('C. trav.', 'Code du travail', `
 L. 1121-1|Toute restriction aux libertés est justifiée et proportionnée.
 L. 1131-2|Formation à la non-discrimination des recruteurs, à partir de 300 salariés.
@@ -289,7 +318,8 @@ L. 8221-5|Travail dissimulé par dissimulation d'emploi salarié.
 L. 8222-1|Le donneur d'ordre vérifie la situation de son cocontractant.
 L. 8222-2|À défaut de vérification : solidarité financière.
 D. 8222-5|Documents à demander, puis à renouveler tous les six mois.
-L. 8223-1|Travail dissimulé : indemnité de six mois de salaire.`);
+L. 8223-1|Travail dissimulé : indemnité de six mois de salaire.
+L. 3253-6|Assurance des créances de salaires en procédure collective.`);
   code('C. pén.', 'Code pénal', `
 111-3|Pas d'infraction ni de peine sans texte.
 111-4|La loi pénale est d'interprétation stricte.
@@ -309,7 +339,13 @@ L. 8223-1|Travail dissimulé : indemnité de six mois de salaire.`);
 435-3|Corruption active d'un agent public étranger.
 441-1|Faux et usage de faux.
 445-1|Corruption privée active.
-445-2|Corruption privée passive.`);
+445-2|Corruption privée passive.
+121-3|Intention, et imprudence dans les cas prévus par la loi.
+121-4|Auteur de l'infraction ou de sa tentative.
+121-7|Complicité : aide, assistance, provocation ou instructions.
+131-38|Personne morale : amende jusqu'au quintuple.
+321-1|Recel.
+324-1|Blanchiment.`);
   code('CPC', 'Code de procédure civile', `
 122|Fin de non-recevoir : la demande est écartée sans examen au fond.
 145|Mesure d'instruction avant tout procès, sur motif légitime.
@@ -318,7 +354,13 @@ L. 8223-1|Travail dissimulé : indemnité de six mois de salaire.`);
 1484|La sentence arbitrale a autorité de la chose jugée.
 1528|Modes amiables : médiation, conciliation et procédure participative.
 1528-3|Ce qui se dit pendant l'amiable est confidentiel.
-1533|Le juge peut enjoindre de rencontrer un médiateur ou un conciliateur.`);
+1533|Le juge peut enjoindre de rencontrer un médiateur ou un conciliateur.
+127|L'instance se prépare par accord ou devant le juge.
+750-1|Tentative amiable préalable pour certains petits litiges.
+873|Référé commercial : mesures urgentes et provision.
+1447|La clause compromissoire est indépendante du contrat.
+1448|Le juge saisi d'un litige soumis à l'arbitrage se déclare incompétent.
+1465|L'arbitre statue sur sa propre compétence.`);
   code('RGPD', 'Règlement général sur la protection des données, (UE) 2016/679', `
 4|Définitions : donnée, traitement, responsable, sous-traitant, consentement.
 5|Principes : finalité, minimisation, exactitude, durée, sécurité.
@@ -353,7 +395,9 @@ L. 8223-1|Travail dissimulé : indemnité de six mois de salaire.`);
 101|Les ententes sont interdites.
 102|L'abus de position dominante est interdit.
 110|Pas d'imposition intérieure discriminatoire ou protectrice.
-288|Règlement, directive, décision : leurs effets.`);
+288|Règlement, directive, décision : leurs effets.
+107|Aides d'État incompatibles avec le marché intérieur.
+108|Contrôle et notification des aides d'État.`);
   code('C. assur.', 'Code des assurances', `
 L. 12-10-1|Cyberattaque : plainte dans les 72 heures pour être indemnisé.
 L. 112-4|Mentions de la police ; exclusions en caractères très apparents.
@@ -367,7 +411,10 @@ L. 114-1|Prescription de deux ans.
 L. 114-2|Causes d'interruption de la prescription.
 L. 121-1|Principe indemnitaire.
 L. 121-12|L'assureur qui a payé agit contre le responsable.
-L. 241-1|Assurance décennale obligatoire du constructeur.`);
+L. 241-1|Assurance décennale obligatoire du constructeur.
+L. 112-2|Information avant la conclusion du contrat.
+L. 121-15|Assurance nulle si le bien a déjà péri ou ne peut plus être exposé au risque.
+L. 124-3|Action directe de la victime contre l'assureur du responsable.`);
   code('CMF', 'Code monétaire et financier', `
 L. 133-18|Paiement non autorisé : la banque rembourse.
 L. 133-19|Limites de la responsabilité du payeur.
@@ -387,7 +434,10 @@ L. 465-3-6|Choix entre poursuite pénale et sanction de l'AMF.
 L. 511-5|Le crédit habituel est réservé aux établissements autorisés.
 L. 511-7|Exceptions, dont la trésorerie de groupe.
 L. 561-2|Personnes soumises à la lutte contre le blanchiment.
-L. 561-15|Déclaration de soupçon à Tracfin.`);
+L. 561-15|Déclaration de soupçon à Tracfin.
+L. 131-35|Chèque : cas limités d'opposition.
+L. 313-7|Crédit-bail.
+L. 511-33|Secret professionnel bancaire.`);
   code('CCP', 'Code de la commande publique', `
 L. 3|Égalité de traitement, liberté d'accès, transparence.
 L. 6|Le contrat administratif : pouvoirs de l'acheteur et équilibre.
@@ -402,7 +452,12 @@ L. 2152-7|Attribution à l'offre économiquement la plus avantageuse.
 L. 2152-8|Critères objectifs, liés à l'objet et annoncés.
 L. 2193-11|Paiement direct du sous-traitant.
 L. 2194-1|Cas où un marché peut être modifié.
-L. 3123-1|Concessions : exclusions pour condamnation.`);
+L. 3123-1|Concessions : exclusions pour condamnation.
+L. 2113-10|Allotissement des marchés.
+L. 2123-1|Procédure adaptée.
+L. 2124-1|Procédure formalisée au-dessus des seuils européens.
+L. 2181-1|Information des candidats évincés.
+R. 2182-1|Délai minimal avant signature en procédure formalisée.`);
   code('CGI', 'Code général des impôts', `
 8|Sociétés de personnes : l'associé est imposé sur sa part.
 34|Définition des bénéfices industriels et commerciaux.
@@ -418,7 +473,11 @@ L. 3123-1|Concessions : exclusions pour condamnation.`);
 223 B|Intégration fiscale : résultat d'ensemble.
 239|Option de certaines sociétés de personnes pour l'impôt sur les sociétés.
 271|TVA déductible.
-1741|Fraude fiscale.`);
+1741|Fraude fiscale.
+50-0|Régime des micro-entreprises.
+209|Territorialité de l'impôt sur les sociétés et report des déficits.
+256|Opérations soumises à la TVA.
+262|Exonération des exportations.`);
   code('LPF', 'Livre des procédures fiscales', `
 L. 57|Proposition de rectification motivée.
 R. 57-1|Trente jours pour répondre, avec prorogation possible.

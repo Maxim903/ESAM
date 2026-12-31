@@ -112,6 +112,17 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .mat .comp:last-of-type{border-bottom:0}.lois{margin:0 0 14px}.lois dt{font-weight:700;margin-top:10px}.lois dd{margin:0}.lois dd span{color:var(--mut);font-size:.92rem;white-space:nowrap}
 .tabs+.tabs{margin-top:-4px}
 .faits .pill.n1{background:var(--bg)}
+/* cours */
+.et{color:var(--mut);letter-spacing:1px;white-space:nowrap;font-size:1.15rem;line-height:1.4}.et b{color:light-dark(#9a5b00,#ffd53d);font-weight:400}
+.cles{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;margin:0}.cles dd{margin:0}
+.resume{max-width:76ch;font-size:1.1rem;background:var(--soft);border-radius:12px;padding:18px 24px 18px 46px}.resume li{margin:.5rem 0;padding-left:4px}.resume li::marker{font:700 1.1rem var(--h);color:var(--act)}
+.plan{padding-left:1.6rem}.plan li{padding:4px 0}.plan button{border:0;padding:6px 4px;font-weight:650;text-align:left;justify-content:flex-start;text-decoration:underline;text-underline-offset:3px}.plan span{display:block;color:var(--mut);padding-left:4px;font-size:.95rem}
+.regle{display:grid;grid-template-columns:116px 1fr;gap:4px 20px;padding:16px 0;border-top:1px solid var(--line)}.regle>div{max-width:76ch;min-width:0}.regle p{margin:.35rem 0}.regle .txt{font-weight:600;font-size:.95rem;color:var(--act)}
+.regle .txt:first-letter{text-transform:uppercase}
+.ou,.ou:last-of-type{border:0}.ou summary{font:550 .95rem var(--b);padding:8px 0;min-height:36px;color:var(--mut)}.ou>div{padding:0 0 8px}
+.pont{display:grid;grid-template-columns:minmax(150px,250px) 1fr;gap:4px 28px;padding:16px 0;border-top:1px solid var(--line)}.pont p{margin:.3rem 0}.pont>p:first-child b{border-bottom:3px solid var(--hi)}
+.sujet.vise{background:var(--soft);box-shadow:0 0 0 14px var(--soft);border-color:transparent;border-radius:4px}
+@media(max-width:640px){.regle,.pont{grid-template-columns:1fr}}
 /* compteurs d'échéances : une couleur et un cadre par épreuve */
 .ech{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));gap:14px}
 .ech h2{grid-column:1/-1;margin:0}

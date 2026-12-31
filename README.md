@@ -1,6 +1,6 @@
 # Prépa Certif Esam
 
-Site d'entraînement au titre RNCP40682 : 68 sujets (10 à 24 par bloc, dont, pour chacun des blocs 2 et 3, 6 examens blancs complets et 8 versions de l'épreuve classées de la moins dense à la plus dense), trois niveaux de complexité, corrigés et notes sur 20. Chaque sujet se traite au choix en rédaction ou en QCM. S'y ajoutent les 23 matières du M1 et du M2 : pour chacune, dix questions, trois compétences évaluées et un cas d'une heure.
+Site d'entraînement au titre RNCP40682 : 68 sujets (10 à 24 par bloc, dont, pour chacun des blocs 2 et 3, 6 examens blancs complets et 8 versions de l'épreuve classées de la moins dense à la plus dense), trois niveaux de complexité, corrigés et notes sur 20. Chaque sujet se traite au choix en rédaction ou en QCM. S'y ajoutent les 23 matières du M1 et du M2 : pour chacune, un cours, dix questions, trois compétences évaluées et un cas d'une heure.
 Site statique, sans installation ni compilation : ouvrir `index.html`.
 
 ## Héberger sur Vercel
@@ -16,6 +16,7 @@ Site statique, sans installation ni compilation : ouvrir `index.html`.
 - `data/qcm.js` : QCM par cas ; les bonnes réponses sont écrites en premier et mélangées à l'affichage
 - `data/epreuves1.js` à `data/epreuves4.js` : QCM de chaque sujet, consigne par consigne ; `TRONC` contient les questions de méthode utilisées quand un sujet n'en a pas pour une consigne
 - `data/matieres1.js` à `data/matieres4.js` : par matière, compétences, dix questions et un cas (le format est décrit en tête du premier fichier)
+- `data/cours1.js` à `data/cours3.js` : par matière, résumé, plan, règles `étoiles | titre | explication | textes`, passerelles vers les autres matières et les sujets ; `PARTIES` associe chaque partie d'épreuve à ses matières. Les liens « Où retrouver cette règle » se calculent à partir des articles cités
 - `data/lois.js` : résumé d'une ligne par article ; l'annexe « Articles de loi » de chaque sujet reprend les articles cités dans son corrigé. Ajouter ici tout nouvel article cité
 - `data/ressources.js` : méthode, clauses, fiches, cartes, nouveautés
 - `js/app.js`, `css/style.css` : fonctionnement et apparence

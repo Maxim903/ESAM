@@ -22,10 +22,10 @@ function reste(e) {
   return u(Math.floor(m / 1440), 'jour') + u(Math.floor(m / 60) % 24, 'heure') + u(m % 60, 'min');
 }
 const majCompteurs = () => $$('[data-cpt]').forEach(x => { const h = reste(EPREUVES[x.dataset.cpt]); if (x.dataset.v !== h) { x.dataset.v = h; x.innerHTML = h; } });
-const PAGES = [['accueil', 'Accueil'], ['sujets', 'Sujets'], ['qcm', 'QCM'], ['methode', 'Méthode'], ['clauses', 'Clauses'], ['fiches', 'Fiches'], ['cartes', 'Cartes'], ['pdf', 'PDF'], ['referentiel', 'Référentiel']];
+const PAGES = [['accueil', 'Accueil'], ['cours', 'Cours'], ['sujets', 'Sujets'], ['qcm', 'QCM'], ['methode', 'Méthode'], ['clauses', 'Clauses'], ['fiches', 'Fiches'], ['cartes', 'Cartes'], ['pdf', 'PDF'], ['referentiel', 'Référentiel']];
 const NIV = { A: 'Expertise', B: 'Maîtrise', C: 'Acquis', D: 'En cours', E: 'Non acquis' };
 /* copies : épreuve ouverte ; bilans et notes : résultats de la visite, en mémoire seulement. */
-const S = { mat: { s: 0, q: 0, a: 0 }, acquis: {}, copies: {}, bilans: {}, sues: [], clauses: {}, f: { b: 0, n: 0 }, run: null, notes: {} }; let tic = null, vu = false, filtre = 0, ratees = [];
+const S = { et: 0, vers: '', mat: { s: 0, q: 0, a: 0 }, acquis: {}, copies: {}, bilans: {}, sues: [], clauses: {}, f: { b: 0, n: 0 }, run: null, notes: {} }; let tic = null, vu = false, filtre = 0, ratees = [];
 
 const dire = m => { const t = $('#statut'); t.textContent = m; t.classList.add('on'); clearTimeout(dire.t); dire.t = setTimeout(() => t.classList.remove('on'), 2600); };
 const mots = t => (t.trim().match(/\S+/g) || []).length;
@@ -77,8 +77,8 @@ V.accueil = () => {
   const bloc = (EPREUVES.find(e => !passe(e)) || EPREUVES[1]).b;
   const next = SUJETS.find(s => s.b === bloc && !S.bilans[s.id]) || SUJETS[0], n = CARTES.length;
   return `<section class="hall"><div class="dire"><h1>Entrez dans la bibliothèque du juriste d'affaires.</h1>
-  <p>Soixante-huit sujets, dont douze examens blancs complets et seize versions de l'épreuve graduées de 1 à 8, pour préparer le titre RNCP40682, et ${MATIERES.length} matières avec chacune un cas d'une heure et dix questions. Chaque sujet se traite au choix en rédaction ou en QCM. Saisissez un code pour ouvrir son bloc.</p>
-  <div class="row"><a class="btn jaune" href="#sujet-${next.id}">Composer : ${esc(next.t.replace('Épreuve blanche ESAM : ', ''))}</a><a class="btn ghost" href="#epreuve-${next.id}">Le faire en QCM</a><a class="btn ghost" href="#qcm">QCM par bloc et par matière</a><a class="btn ghost" href="#cartes">Réviser ${n} cartes</a></div>
+  <p>Soixante-huit sujets, dont douze examens blancs complets et seize versions de l'épreuve graduées de 1 à 8, pour préparer le titre RNCP40682, et ${MATIERES.length} matières avec chacune un cours, un cas d'une heure et dix questions. Chaque sujet se traite au choix en rédaction ou en QCM. Saisissez un code pour ouvrir son bloc.</p>
+  <div class="row"><a class="btn jaune" href="#sujet-${next.id}">Composer : ${esc(next.t.replace('Épreuve blanche ESAM : ', ''))}</a><a class="btn ghost" href="#epreuve-${next.id}">Le faire en QCM</a><a class="btn ghost" href="#cours">Lire les cours</a><a class="btn ghost" href="#qcm">QCM par bloc et par matière</a><a class="btn ghost" href="#cartes">Réviser ${n} cartes</a></div>
   <div class="codes" role="group" aria-label="Ouvrir un bloc">${BLOCS.map(b => `<button class="b${b.n}" data-bl="${b.n}">Bloc ${b.n}</button>`).join('')}</div></div><div class="fen"></div></section>
   <div class="feuille"><div class="ech"><h2>Prochaines échéances</h2>${EPREUVES.map((e, i) => `<div class="ec e${i + 1}"><h3>${e.t}</h3><p>${e.l}</p><div class="cpt" role="timer" aria-label="Temps restant, ${e.t}" data-cpt="${i}"></div></div>`).join('')}</div>
   <h2>Vos résultats de cette visite</h2><p class="mut">Ils s'effacent quand vous fermez ou actualisez la page. Un bloc est validé quand toutes ses compétences atteignent au moins C.</p>
@@ -98,7 +98,7 @@ const voies = s => `<div class="row"><a class="btn go" href="#sujet-${s.id}" ari
 V.sujets = () => { const l = choix(), tete = `<h1>Sujets</h1>${deuxBlocs('s', ['Sujets des certifs', `${SUJETS.length} sujets des blocs 1 à 4, quatre heures`], ['Sujets des matières', `${SUJETSMAT.length} cas, un par matière, une heure`])}`;
   if (S.mat.s) return `${tete}<p class="lead">Un cas court par matière du M1 et du M2, en trois temps&nbsp;: qualifier, raisonner, conseiller. Chaque temps évalue une compétence de la matière. Au choix, en rédaction ou en QCM.</p>
 ${chips('Année', AN, S.mat.a, 'fa')}${chips('Niveau de complexité', NV, S.f.n, 'fn')}${hasard(l)}
-${parAn().map(a => { const z = l.filter(s => matiere(s.m).an === a); return z.length ? `<h2>Matières du ${a}</h2>${z.map(s => { const e = etat(s); return `<div class="sujet"><div>${pill(s.niv)}<h3>${matiere(s.m).t}</h3><p><b>${esc(s.t)}.</b> ${s.op}.</p>${e ? `<p class="etat"><b>${e}</b></p>` : ''}</div>${voies(s)}</div>`; }).join('')}` : ''; }).join('')}`;
+${parAn().map(a => { const z = l.filter(s => matiere(s.m).an === a); return z.length ? `<h2>Matières du ${a}</h2>${z.map(s => { const e = etat(s); return `<div class="sujet" id="s-${s.m}"><div>${pill(s.niv)}<h3>${matiere(s.m).t}</h3><p><b>${esc(s.t)}.</b> ${s.op}.</p><p><a href="#cours-${s.m}" aria-label="Cours : ${matiere(s.m).t}">Lire le cours</a></p>${e ? `<p class="etat"><b>${e}</b></p>` : ''}</div>${voies(s)}</div>`; }).join('')}` : ''; }).join('')}`;
   return `${tete}<p class="lead">Chaque sujet se traite de deux façons&nbsp;: la <b>rédaction</b>, en quatre heures comme le jour de l'épreuve, ou le <b>QCM</b>, qui suit la même épreuve question par question et vérifie votre raisonnement. Les deux donnent une note sur 20. Les <b>examens blancs complets</b> des blocs 2 et 3 reprennent la configuration de l'épreuve de l'école : mêmes parties, mêmes types d'annexes, mêmes consignes. Les <b>versions 1 à 8</b> gardent cette trame, de la moins dense à la plus dense, mêlent plusieurs matières et ajoutent une question transversale de raisonnement.</p>
 ${chips('Type de sujet', [[0, 'Tous les sujets'], [1, 'Examens blancs complets'], [2, 'Versions 1 à 8']], S.f.e || 0, 'fe')}${chips('Bloc', BL, S.f.b, 'fb')}${chips('Niveau de complexité', NV, S.f.n, 'fn')}
 <dl class="news">${[1, 2, 3].filter(n => !S.f.n || S.f.n === n).map(n => `<dt>${pill(n)}</dt><dd>${NIVEAUX[n].d}</dd>`).join('')}</dl>
@@ -153,7 +153,7 @@ V.corrige = s => {
   ${s.parts.map((p, i) => `<h2>Partie ${i + 1}. ${p.t}</h2>${p.intro ? `<p>${p.intro}</p>` : ''}${p.qs.map((q, k) => `<section class="q"><div>${p.qs.length > 1 && !s.blanc ? `<b>Question ${k + 1}.</b> ` : ''}${q.q}</div>${vide ? '' : `<h4>Votre réponse</h4><div class="rep" tabindex="0">${esc(c.r[q.id] || '') || '<span class="mut">Pas de réponse.</span>'}</div>`}
   <h4>Points attendus</h4>${q.k.map((x, j) => { const [a, b] = x.split(' | '); return `<label class="crit"><input type="checkbox" data-ok="${q.id}.${j}" ${c.ok[q.id + '.' + j] ? 'checked' : ''}><span><b>${a}</b><span>${b}</span></span></label>`; }).join('')}
   ${q.mod ? `<h4>Exemple de rédaction</h4><div class="mod"><p>${q.mod}</p></div>` : ''}${q.lib ? `<h4>Exemples de clauses</h4>${q.lib.map(l => { const m = CLAUSES.find(y => y.id === l); return `<details><summary>${m.t}</summary><div>${m.x}</div></details>`; }).join('')}` : ''}</section>`).join('')}`).join('')}
-  <h2>Votre note</h2><div class="bilan" id="note"></div><div class="row"><button class="go" data-a="evaluer">Valider mon évaluation</button><button data-a="copier">Copier ma copie</button><button data-a="imprimercorrige">Imprimer ou enregistrer le corrigé en PDF</button><button data-a="reset">Recommencer ce sujet</button></div><div id="dlg"></div>`;
+  <h2>Votre note</h2><div class="bilan" id="note"></div><div class="row"><button class="go" data-a="evaluer">Valider mon évaluation</button><button data-a="copier">Copier ma copie</button><button data-a="imprimercorrige">Imprimer ou enregistrer le corrigé en PDF</button><button data-a="reset">Recommencer ce sujet</button></div><div id="dlg"></div>${(l => l.length ? `<h2>Cours à revoir pour ce sujet</h2><ul>${l.map(m => `<li>${lienCours(m)}</li>`).join('')}</ul>` : '')(coursDe(s))}`;
 };
 V.methode = () => `<h1>Méthode</h1>${METHODE.map(([t, x]) => `<h2>${t}</h2><div style="max-width:76ch">${x}</div>`).join('')}
 <h2>Répartition du temps</h2>${[1, 2, 3, 4].map(b => { const s = SUJETS.find(s => s.b === b); return `<div class="fiche"><h3>Bloc ${b}</h3><dl><dt>15 min</dt><dd>Lecture et plan</dd>${s.parts.map((p, i) => `<dt>${p.qs.reduce((a, q) => a + q.m, 0)} min</dt><dd>Partie ${i + 1} : ${p.t}</dd>`).join('')}<dt>5 min</dt><dd>Relecture</dd></dl></div><br>`; }).join('')}`;
@@ -214,7 +214,7 @@ const titreSerie = k => k.startsWith('mq-') ? matiere(k.slice(3)).t : k.endsWith
 V.qcm = () => { const nq = QCM.reduce((a, c) => a + c.qs.length, 0), tete = `<h1>QCM</h1>${deuxBlocs('q', ['QCM des certifs', `${nq} questions sur les blocs 1 à 4`], ['QCM des matières', `${MATIERES.length} matières, dix questions chacune`])}`;
   return S.mat.q ? `${tete}<p class="lead">Dix questions par matière du M1 et du M2, réparties sur trois compétences. À la fin, vous voyez votre note et votre niveau dans chaque compétence, de A à E ; une compétence est acquise à partir de C.</p>
 ${chips('Année', AN, S.mat.a, 'fa')}
-${parAn().map(a => `<h2>Matières du ${a}</h2>${MATIERES.filter(m => m.an === a).map(m => { const h = S.notes['mq-' + m.id]; return `<div class="sujet mat"><div><h3>${m.t}</h3>${compMat(m)}<p class="etat">${h ? `Dernière note : <b>${n20(h[h.length - 1].n)}</b>, meilleure : ${n20(Math.max(...h.map(x => x.n)))}` : 'Dix questions, pas encore faites'}</p></div><div class="row"><button class="go" data-mq="${m.id}" aria-label="${h ? 'Refaire' : 'Commencer'} le QCM : ${m.t}">${h ? 'Refaire' : 'Commencer'}</button><a class="btn" href="#sujet-m-${m.id}" aria-label="Cas d'une heure : ${m.t}">Cas d'une heure</a></div></div>`; }).join('')}`).join('')}` : `${tete}<p class="lead">Des cas courts, traités dans l'ordre du raisonnement : qualifier, poser le problème, trouver la règle, appliquer, conclure, décider. La correction s'affiche après chaque réponse, la note à la fin. Pour un QCM sur une épreuve entière, <a href="#sujets">choisissez un sujet</a>.</p>
+${parAn().map(a => `<h2>Matières du ${a}</h2>${MATIERES.filter(m => m.an === a).map(m => { const h = S.notes['mq-' + m.id]; return `<div class="sujet mat" id="q-${m.id}"><div><h3>${m.t}</h3>${compMat(m)}<p class="etat">${h ? `Dernière note : <b>${n20(h[h.length - 1].n)}</b>, meilleure : ${n20(Math.max(...h.map(x => x.n)))}` : 'Dix questions, pas encore faites'}</p></div><div class="row"><button class="go" data-mq="${m.id}" aria-label="${h ? 'Refaire' : 'Commencer'} le QCM : ${m.t}">${h ? 'Refaire' : 'Commencer'}</button><a class="btn" href="#sujet-m-${m.id}" aria-label="Cas d'une heure : ${m.t}">Cas d'une heure</a><a class="btn" href="#cours-${m.id}" aria-label="Cours : ${m.t}">Cours</a></div></div>`; }).join('')}`).join('')}` : `${tete}<p class="lead">Des cas courts, traités dans l'ordre du raisonnement : qualifier, poser le problème, trouver la règle, appliquer, conclure, décider. La correction s'affiche après chaque réponse, la note à la fin. Pour un QCM sur une épreuve entière, <a href="#sujets">choisissez un sujet</a>.</p>
 ${BLOCS.map(b => `<h2>Bloc ${b.n} : ${b.t.toLowerCase()}</h2>${[1, 2, 3].map(n => { const l = QCM.filter(c => c.b === b.n && c.niv === n), h = S.notes[`b${b.n}n${n}`]; return `<div class="sujet"><div>${pill(n)}<h3>${l.map(c => c.t).join(' ; ')}</h3><p class="etat">${l.reduce((a, c) => a + c.qs.length, 0)} questions. ${h ? `Dernière note : <b>${n20(h[h.length - 1].n)}</b>, meilleure : ${n20(Math.max(...h.map(x => x.n)))}` : 'Pas encore faite'}</p></div><button data-serie="b${b.n}n${n}">${h ? 'Refaire' : 'Commencer'}</button></div>`; }).join('')}<div class="row"><button data-serie="b${b.n}x">Deux cas au hasard, tous niveaux</button></div>`).join('')}`; };
 function poser(r, l) {
   const { q } = l[r.i], [ref, enonce, opts, exp, nb = 1] = q, ord = ref === 'O', bon = r.ok && juste(q, r.sel);
@@ -246,7 +246,7 @@ function fin(r, l) {
   <div class="bilan"><h3>Vos réflexes</h3>${Object.entries(REFLEXES).filter(([k]) => par[k]).map(([k, t]) => `<div class="comp"><span>${t}</span><span class="niv ${par[k][0] / par[k][1] >= .5 ? 'ok' : 'ko'}">${par[k][0]}/${par[k][1]}</span></div>`).join('')}</div>
   ${faible ? `<p><b>Priorité : ${REFLEXES[faible[0]].toLowerCase()}.</b> ${conseil[faible[0]]}</p>` : `<p><b>Sans faute.</b> ${s ? 'Vous tenez le raisonnement : rédigez maintenant ce sujet.' : r.m ? "Traitez maintenant le cas d'une heure de cette matière." : 'Passez au niveau supérieur ou rédigez un sujet complet.'}</p>`}
   ${err.length ? `<h2>À revoir</h2>${err.map(({ c, q, p, k }) => `<details><summary>${q[1]}</summary><div><p class="mut">${s ? `Partie ${p + 1} : ${s.parts[p].t}` : r.m ? r.m.comp[k] : `${c.t}. ${c.f}`}</p>${q[0] === 'O' ? `<ol>${q[2].map(x => `<li>${x}</li>`).join('')}</ol>` : `<p><b>${sol(q).map(x => q[2][x]).join(' ; ')}</b></p>`}<p>${q[3]}</p></div></details>`).join('')}` : ''}
-  <div class="row" style="margin-top:20px">${s ? `<a class="btn go" href="#sujet-${s.id}">Rédiger ce sujet</a><a class="btn" href="#corrige-${s.id}">Lire le corrigé</a><button data-a="refaire">Refaire ce QCM</button><button data-a="versujets" data-bloc="${s.b}">Voir les sujets ${s.b ? 'du bloc ' + s.b : 'des matières'}</button></div>` : r.m ? `<a class="btn go" href="#sujet-m-${r.m.id}">Faire le cas d'une heure</a><button data-mq="${r.m.id}">Refaire ce QCM</button><a class="btn" href="#qcm">Choisir une autre matière</a></div>` : `<button class="go" data-serie="${r.cle}">Refaire une série</button><a class="btn" href="#qcm">Choisir un autre QCM</a><button data-a="versujets" data-bloc="${r.cle[1]}">Voir les sujets du bloc ${r.cle[1]}</button></div>`}`;
+  <div class="row" style="margin-top:20px">${s ? `<a class="btn go" href="#sujet-${s.id}">Rédiger ce sujet</a><a class="btn" href="#corrige-${s.id}">Lire le corrigé</a><button data-a="refaire">Refaire ce QCM</button><button data-a="versujets" data-bloc="${s.b}">Voir les sujets ${s.b ? 'du bloc ' + s.b : 'des matières'}</button></div>` : r.m ? `<a class="btn go" href="#sujet-m-${r.m.id}">Faire le cas d'une heure</a><button data-mq="${r.m.id}">Refaire ce QCM</button><a class="btn" href="#cours-${r.m.id}">Revoir le cours</a><a class="btn" href="#qcm">Choisir une autre matière</a></div>` : `<button class="go" data-serie="${r.cle}">Refaire une série</button><a class="btn" href="#qcm">Choisir un autre QCM</a><button data-a="versujets" data-bloc="${r.cle[1]}">Voir les sujets du bloc ${r.cle[1]}</button></div>`}`;
 }
 /* Épreuve en QCM : les annexes restent à côté, seule la question change. */
 const barreQ = r => { const l = r.liste, p = l[r.i].p; return `<b>Question ${r.i + 1} sur ${l.length}</b><ol class="parts" aria-label="Parties de l'épreuve">${r.s.parts.map((x, i) => `<li class="${l.every((y, j) => y.p !== i || j < r.i) ? 'fait' : ''}" ${i === p ? 'aria-current="step"' : ''} title="Partie ${i + 1} : ${esc(x.t)}">${i + 1}</li>`).join('')}</ol>`; };
@@ -258,6 +258,44 @@ V.epreuve = s => {
   return `<h1 class="petit">${esc(s.t)}</h1><div class="barre"><div id="qb">${barreQ(r)}</div><span class="sp"></span><button class="voir-docs" data-a="docs">Annexes</button></div>
   <div class="epreuve">${volet(s, 'Revenir à la question')}<div class="qcm" id="qz">${zoneQ(r)}</div></div>`;
 };
+
+/* --- cours : plan, règles notées de 5 à 1 étoile, passerelles entre matières --- */
+const etoiles = n => `<span class="et" role="img" aria-label="${n} étoile${n > 1 ? 's' : ''} sur 5"><b>${'★'.repeat(n)}</b>${'☆'.repeat(5 - n)}</span>`;
+const IMPORTANCE = { 5: 'Indispensable : à savoir réciter et appliquer', 4: 'Très important : revient souvent dans les cas', 3: 'Important : précise ou complète la règle', 2: 'Utile : fait la différence dans une bonne copie', 1: 'Pour aller plus loin' };
+const regles = m => COURS[m.id].p.flatMap(p => p.r), lienCours = m => `<a href="#cours-${m.id}">${m.t}</a>`, lienSujet = s => `<a href="#sujet-${s.id}">Bloc ${s.b}, ${esc(s.t.replace('Épreuve blanche ESAM : ', ''))}</a>`;
+/* Deux règles se rejoignent quand elles citent le même article. Une loi citée en entier ne compte que si la règle n'a pas d'article de code. */
+const cles = l => { const g = articles({ id: 'm-', parts: [{ qs: [{ k: l }] }] }), c = g.filter(x => !x[0].startsWith('Lois et')); return (c.length ? c : g).flatMap(([n, z]) => z.map(x => `${n}|${x[0]}`)); };
+let INDEX;
+const index = () => { if (INDEX) return INDEX; INDEX = { s: new Map(), r: new Map() }; const mettre = (M, k, v) => M.has(k) ? M.get(k).push(v) : M.set(k, [v]);
+  SUJETS.forEach(s => articles(s).forEach(([n, z]) => z.forEach(x => mettre(INDEX.s, `${n}|${x[0]}`, s))));
+  MATIERES.forEach(m => regles(m).forEach(r => { r.cles = cles([r.a]); r.cles.forEach(k => mettre(INDEX.r, k, m)); }));
+  return INDEX; };
+const classer = l => { const n = new Map(); l.forEach(x => n.set(x, (n.get(x) || 0) + 1)); return [...n].sort((a, b) => b[1] - a[1]).map(x => x[0]); };
+const suivre = (r, m) => { const x = index(), s = classer(r.cles.flatMap(k => x.s.get(k) || [])), a = classer(r.cles.flatMap(k => x.r.get(k) || [])).filter(y => y !== m); if (!s.length && !a.length) return '';
+  return `<details class="ou"><summary>Où retrouver cette règle</summary><div>${a.length ? `<p><b>Autres cours :</b> ${a.map(lienCours).join(', ')}.</p>` : ''}${s.length ? `<p><b>Sujets de certif :</b></p><ul>${s.slice(0, 6).map(y => `<li>${lienSujet(y)}</li>`).join('')}${s.length > 6 ? `<li>et ${s.length - 6} autre${s.length > 7 ? 's' : ''}</li>` : ''}</ul>` : ''}</div></details>`; };
+/* Cours à revoir après un sujet : passerelles écrites, puis règles qui citent les mêmes articles. */
+const coursDe = s => { if (!s.b) return [matiere(s.m)]; index(); const k = new Set(articles(s).flatMap(([n, z]) => z.map(x => `${n}|${x[0]}`)));
+  return MATIERES.map(m => [m, regles(m).filter(r => r.cles.some(c => k.has(c))).length + 4 * COURS[m.id].l.filter(l => l.s.includes(s.id)).length]).filter(x => x[1] > 2).sort((a, b) => b[1] - a[1]).slice(0, 5).map(x => x[0]); };
+const vers = (m, c = '') => `<a class="btn ${c}" href="#qcm" data-vers="q-${m.id}" aria-label="QCM : ${m.t}">QCM de la matière</a><a class="btn" href="#sujets" data-vers="s-${m.id}" aria-label="Sujet : ${m.t}">Sujet de la matière</a>`;
+const regle = (r, m) => `<article class="regle" data-n="${r.n}">${etoiles(r.n)}<div><h3>${r.t}</h3><p>${r.x}</p><p class="txt">${r.a}</p>${suivre(r, m)}</div></article>`;
+V.cours = () => { const m = cur.m; if (!m) return `<h1>Cours</h1><p class="lead">Un cours par matière du M1 et du M2 : l'essentiel en cinq règles, le plan, puis chaque notion avec son article ou sa norme et une note de une à cinq étoiles. Les passerelles montrent quels problèmes d'autres matières vous saurez résoudre.</p>
+<p class="mut">Ces cours sont des synthèses rédigées pour le site. Ils ne remplacent pas ceux de vos enseignants.</p>
+<h2>Lire les étoiles</h2><dl class="cles">${[5, 4, 3, 2, 1].map(n => `<dt>${etoiles(n)}</dt><dd>${IMPORTANCE[n]}</dd>`).join('')}</dl>
+<h2>Quelle matière pour quelle partie de l'épreuve ?</h2><p>Chaque bloc mêle plusieurs matières. Partez de la partie qui vous résiste.</p>${BLOCS.map(b => `<details><summary>Bloc ${b.n} : ${b.t.toLowerCase()}</summary><div>${PARTIES[b.n].map(([t, l], i) => `<h4>Partie ${i + 1}. ${t}</h4><p>${l.map(x => lienCours(matiere(x))).join(', ')}</p>`).join('')}</div></details>`).join('')}
+<div style="margin-top:32px">${chips('Année', AN, S.mat.a, 'fa')}</div>
+${parAn().map(a => `<h2>Matières du ${a}</h2>${MATIERES.filter(x => x.an === a).map(x => { const l = regles(x); return `<div class="sujet"><div><h3>${lienCours(x)}</h3><p>${COURS[x.id].p.map(p => p.t).join(' ; ').replace(/ \?$/, '')}.</p><p class="etat">${l.length} règles, dont ${l.filter(r => r.n === 5).length} à cinq étoiles</p></div><div class="row"><a class="btn go" href="#cours-${x.id}" aria-label="Ouvrir le cours : ${x.t}">Ouvrir le cours</a>${vers(x)}</div></div>`; }).join('')}`).join('')}`;
+  const c = COURS[m.id], n = S.et, L = [[0, 'Dans l’ordre du plan'], [6, 'De 5 à 1 étoile'], [5, '5 étoiles seulement'], [4, '4 et 5 étoiles']];
+  const entrant = MATIERES.flatMap(x => COURS[x.id].l.filter(l => l.vers === m.id).map(l => [x, l])), ep = BLOCS.map(b => [b, PARTIES[b.n].map(([t, l], i) => l.includes(m.id) && `partie ${i + 1} (${t.toLowerCase()})`).filter(Boolean)]).filter(x => x[1].length);
+  return `<p class="mut"><a href="#cours">Tous les cours</a>, ${m.an}</p><h1>${m.t}</h1><div class="row" style="margin-top:18px">${vers(m, 'go')}</div>
+<h2>L'essentiel en cinq règles</h2><ol class="resume">${c.r.map(x => `<li>${x}</li>`).join('')}</ol>
+<h2>Plan du cours</h2><ol class="plan">${c.p.map((p, i) => `<li><button data-aller="c${i}">${p.t}</button><span>${p.r.map(r => r.t).join(', ')}</span></li>`).join('')}<li><button data-aller="cp">Résoudre un cas qui mêle plusieurs matières</button><span>${c.l.map(l => matiere(l.vers).t).join(', ')}</span></li></ol>
+<h2 id="cr">Règles et notions</h2>${chips('Ordre et importance des règles', L, n, 'fet')}
+${n === 6 ? [5, 4, 3, 2, 1].map(k => { const l = regles(m).filter(r => r.n === k); return l.length ? `<h2>${IMPORTANCE[k].split(' :')[0]}</h2>${l.map(r => regle(r, m)).join('')}` : ''; }).join('') : c.p.map((p, i) => { const l = p.r.filter(r => !n || r.n >= n); return l.length ? `<h2 id="c${i}" tabindex="-1">${i + 1}. ${p.t}</h2>${l.map(r => regle(r, m)).join('')}` : ''; }).join('')}
+<h2 id="cp" tabindex="-1">Résoudre un cas qui mêle plusieurs matières</h2><p>Si vous maîtrisez une règle de ce cours, voici ce qu'elle vous aide à résoudre ailleurs.</p>
+${c.l.map(l => `<div class="pont"><p><b>${l.regle}</b></p><div><h3>${lienCours(matiere(l.vers))}</h3><p>${l.pb}</p><p class="etat">À travailler sur : ${l.s.map(x => lienSujet(sujet(x))).join(' ; ')}</p></div></div>`).join('')}
+${entrant.length ? `<h2>Ce que les autres matières apportent ici</h2><ul>${entrant.map(([x, l]) => `<li>${lienCours(x)}, « ${l.regle} » : ${l.pb}</li>`).join('')}</ul>` : ''}
+${ep.length ? `<h2>Où cette matière sert dans les épreuves</h2><ul>${ep.map(([b, l]) => `<li><b>Bloc ${b.n} :</b> ${l.join(', ')}</li>`).join('')}</ul>` : ''}
+<h2>Vérifier vos acquis</h2>${compMat(m)}<div class="row" style="margin-top:18px">${vers(m, 'go')}<a class="btn" href="#cours">Tous les cours</a></div>`; };
 
 /* --- rendu --- */
 let cur = {};
@@ -276,9 +314,11 @@ function rendre() {
   }
   arreter();
   if (h !== 'qcm-serie' && !(m && m[1] === 'epreuve' && S.run && S.run.s === s)) S.run = null; if (h !== 'cartes') { S.sues = []; ratees = []; } if (h !== 'clauses') S.clauses = {};
-  cur = s ? { v: m[1], s } : { v: h === 'qcm-serie' ? 'serie' : V[h] && !['sujet', 'corrige', 'serie', 'epreuve'].includes(h) ? h : 'accueil' };
+  const k = h.startsWith('cours-') && matiere(h.slice(6)); if (k !== cur.m) S.et = 0;
+  cur = s ? { v: m[1], s } : k ? { v: 'cours', m: k } : { v: h === 'qcm-serie' ? 'serie' : V[h] && !['sujet', 'corrige', 'serie', 'epreuve'].includes(h) ? h : 'accueil' };
   if (cur.v !== 'cartes') vu = false;
   dessiner(); scrollTo({ top: 0, behavior: 'instant' }); compter();
+  const x = S.vers && document.getElementById(S.vers); S.vers = ''; if (x) { x.classList.add('vise'); $('.btn,button', x).focus({ preventScroll: true }); x.scrollIntoView({ block: 'center', behavior: 'instant' }); }
 }
 function dessiner() {
   const el = $('#vue'), s = cur.s, r = S.run;
@@ -286,7 +326,7 @@ function dessiner() {
   el.className = cur.v === 'epreuve' || cur.v === 'sujet' && lus(s.id).etat !== 'vide' ? 'large' : '';
   const calme = el.className === 'large', maison = cur.v === 'accueil', leg = cur.v === 'serie' && S.run ? legende() : '';
   document.body.classList.remove('imprime'); document.body.dataset.page = calme ? 'epreuve' : cur.v;
-  el.innerHTML = calme || maison ? V[cur.v](s) : `<div class="fen">${leg}</div><div class="feuille">${V[cur.v](s)}</div>`;
+  el.innerHTML = calme || maison ? V[cur.v](s) : `<div class="fen">${leg}</div><div class="feuille">${cur.v === 'cours' ? typo(V.cours()) : V[cur.v](s)}</div>`;
   $('#nav').innerHTML = PAGES.map(([p, t]) => `<a href="#${p}" ${p === (s ? 'sujets' : cur.v === 'serie' ? 'qcm' : cur.v) ? 'aria-current="page"' : ''}>${t}</a>`).join('');
   if (cur.v === 'sujet' && lus(s.id).etat !== 'vide') { doc(-1); temps(); puces(); }
   if (cur.v === 'epreuve' && $('#doc')) doc(-1);
@@ -302,7 +342,7 @@ function trois() {
   if (cur.v === 'sujets') o.liste = choix(); if (cur.v === 'sujet') o.sujet = s;
   if (cur.v === 'serie' && S.run) { o.vrai = S.run.rep.filter(Boolean).length; o.faux = S.run.rep.length - o.vrai; o.penche = Math.max(-.3, Math.min(.3, (o.vrai - o.faux) * .06)); }
   if (cur.v === 'corrige' && Object.values(lus(s.id).ok).some(Boolean)) o.penche = (note(s, lus(s.id)) / 20 - .5) * .56;
-  SCENE.page(cur.v === 'pdf' ? 'fiches' : cur.v, o);
+  SCENE.page(['pdf', 'cours'].includes(cur.v) ? 'fiches' : cur.v, o);
 }
 addEventListener('scene-prete', () => trois()); addEventListener('scene-perdue', () => { window.SCENE = null; trois(); });
 addEventListener('scene-choix', e => { const { type, id } = e.detail; if (type === 'bloc') ouvrir(id); else location.hash = 'sujet-' + id; });
@@ -339,6 +379,9 @@ addEventListener('click', e => {
     vu = false; dessiner(); return $('[data-a=voir]')?.focus(); }
   if (d.duo) { S.mat[d.duo[0]] = +d.duo[1]; dessiner(); return $(`[data-duo="${d.duo}"]`).focus({ preventScroll: true }); }
   if (d.fa) { S.mat.a = d.fa === '0' ? 0 : d.fa; dessiner(); return $(`[data-fa="${d.fa}"]`).focus({ preventScroll: true }); }
+  if (d.fet) { S.et = +d.fet; const y = scrollY; dessiner(); scrollTo({ top: y, behavior: 'instant' }); return $(`[data-fet="${d.fet}"]`).focus({ preventScroll: true }); }
+  if (d.aller) { if (!$('#' + d.aller)) { S.et = 0; dessiner(); } const x = $('#' + d.aller); x.focus({ preventScroll: true }); return x.scrollIntoView(); }
+  if (d.vers) { S.vers = d.vers; const [k, ...i] = d.vers.split('-'); S.mat[k] = 1; S.mat.a = matiere(i.join('-')).an; S.f.n = 0; return; }
   if (d.mq) { lancerMat(matiere(d.mq)); return cur.v === 'serie' && rendre(); }
   if (d.fb) { S.f.b = +d.fb; if ([1, 4].includes(S.f.b)) S.f.e = 0; dessiner(); return $(`[data-fb="${d.fb}"]`).focus(); }
   if (d.fe) { S.f.e = +d.fe; if (S.f.e && [1, 4].includes(S.f.b)) S.f.b = 0; dessiner(); return $(`[data-fe="${d.fe}"]`).focus(); }
